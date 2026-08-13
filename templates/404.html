@@ -4,61 +4,23 @@
 404 - Page Not Found | {{ config.title }}
 {% endblock title %}
 
-{% block header_menu %}
-{{ menu_macros::menu_for(config=config, current_item="") }}
-{% endblock header_menu %}
-
 {% block content %}
-<div class="post">
-  <h1 class="post-title">{% block heading %}$ cat /page-not-found{% endblock heading %}</h1>
+<main class="terminal">
+    <p class="prompt"><span class="ps1">shanu@website:~$</span> <span class="cmd">cat /page-not-found</span></p>
+    <p class="error">bash: /page-not-found: No such file or directory</p>
 
-  <div class="terminal-output">
-    <pre>
-bash: /page-not-found: No such file or directory
+    <h1 class="name">404</h1>
+    <p class="tagline">This page doesn't exist — the old site was taken down for a rebuild.</p>
 
-ERROR 404: The requested resource could not be found.
+    <div class="box">
+        <p>Head back to the home page, or reach me directly:</p>
+        <ul class="links">
+            <li><span class="label">github</span><a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">github.com/Shanu-Kumawat</a></li>
+            <li><span class="label">linkedin</span><a href="https://linkedin.com/in/shanukumawat" target="_blank" rel="noopener noreferrer">linkedin.com/in/shanukumawat</a></li>
+            <li><span class="label">email</span><a href="mailto:hello@shanukumawat.com">hello@shanukumawat.com</a></li>
+        </ul>
+    </div>
 
-SUGGESTIONS:
-  → Check the URL for typos
-  → Use navigation menu above
-  → Return to <a href="/">home directory</a>
-  → Search the <a href="/blog">blog archives</a>
-  → Browse <a href="/projects">projects</a>
-
-SYSTEM INFO:
-  Timestamp: {{ now() | date(format="%Y-%m-%d %H:%M:%S UTC") }}
-  Status: 404 NOT_FOUND
-
-Need help? <a href="/socials">Contact me</a>
-    </pre>
-  </div>
-
-  <p style="margin-top: 2rem;">
-    <a href="/">← Back to home</a>
-  </p>
-</div>
-
-<style>
-  .terminal-output {
-    background-color: rgba(0, 0, 0, 0.1);
-    padding: 1rem;
-    border-radius: 4px;
-    font-family: 'Hack', monospace;
-  }
-
-  .terminal-output pre {
-    margin: 0;
-    color: inherit;
-    line-height: 1.6;
-  }
-
-  .terminal-output a {
-    color: inherit;
-    text-decoration: underline;
-  }
-
-  .terminal-output a:hover {
-    opacity: 0.8;
-  }
-</style>
+    <p class="prompt"><span class="ps1">shanu@website:~$</span> <a href="/" style="color: var(--fg); text-decoration: none; border-bottom: 1px solid #3a3a3f;">cd ~</a> <span class="blink">▊</span></p>
+</main>
 {% endblock content %}

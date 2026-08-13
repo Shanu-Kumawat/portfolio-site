@@ -1,168 +1,175 @@
-{% import "macros/date.html" as date_macros -%}
-{% import "macros/head.html" as head_macros -%}
-{% import "macros/menu.html" as menu_macros -%}
-{% import "macros/post.html" as post_macros -%}
-{% import "macros/title.html" as title_macros -%}
-
 <!DOCTYPE html>
-<html lang="{%- if config.default_language -%}{{ config.default_language }}{%- else -%}en{%- endif -%}">
+<html lang="en">
 
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{%- block title %}{{ config.title }}{% endblock title -%}</title>
-    {{ head_macros::head(config=config) }}
-
-    {%- block open_graph %}{{ head_macros::open_graph(config=config) }}{% endblock open_graph -%}
-
-    {%- if config.generate_feeds %}
-    <link rel="alternate" type="application/atom+xml" title="{{ config.title }} Feed"
-        href="{{ get_url(path='atom.xml', trailing_slash=false) | safe }}" />
-    {%- endif -%}
-
-    {%- if config.extra.favicon %}
-    <link rel="shortcut icon" type="{{ config.extra.favicon_mimetype | default(value=" image/x-icon") | safe }}"
-        href="{{ config.extra.favicon | safe }}">
-    {% endif -%}
-
-    {%- block extra_head %}
-    <link rel="stylesheet" href="{{ get_url(path='custom.css', cachebust=true) | safe }}">
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "{{ config.extra.author }}",
-      "url": "{{ config.base_url | safe }}",
-      "jobTitle": "Engineering Student & Software Developer",
-      "description": "{{ config.description }}",
-      "alumniOf": {
-        "@type": "CollegeOrUniversity",
-        "name": "MNNIT Allahabad"
-      },
-      "sameAs": [
-        "{{ config.extra.github | safe }}",
-        "{{ config.extra.linkedin | safe }}",
-        "{{ config.extra.twitter | safe }}"
-      ],
-      "knowsAbout": [
-        "Distributed Systems",
-        "Backend Architecture",
-        "Systems Engineering",
-        "Open Source Contributor",
-        "Flutter (Software)",
-        "Dart SDK"
-      ]
-    }
-    </script>
-    {% endblock extra_head -%}
+    <meta name="description" content="{{ config.description }}">
+    <link rel="icon" href="{{ get_url(path='favicon.svg') | safe }}">
 </head>
 
-<body class="">
-    <div class="container">
-        {% block header %}
-        <header class="header">
-            <div class="header__inner">
-                <div class="header__logo">
-                    {%- if config.extra.logo_home_link %}
-                    {% set logo_link = config.extra.logo_home_link %}
-                    {% else %}
-                    {% set logo_link = config.base_url %}
-                    {% endif -%}
-                    <a href="{{ logo_link | safe }}" style="text-decoration: none;">
-                        <div class="logo">
-                            {% block logo_content %}
-                            {%- if config.extra.logo_text %}
-                            {{ config.extra.logo_text }}
-                            {% else %}
-                            {{ config.title }}
-                            {% endif -%}
-                            {% endblock logo_content %}
-                        </div>
-                    </a>
-                </div>
-            </div>
+<body>
+    {% block content %}
+    <main class="terminal">
+        <p class="prompt"><span class="ps1">shanu@website:~$</span> <span class="cmd">cat under_construction.txt</span></p>
+        <p class="error">ERROR: This website is currently under construction.</p>
 
-            {% block header_menu %}
-            {{ menu_macros::menu(config=config, current_path=current_path) }}
-            {% endblock header_menu %}
-        </header>
-        {% endblock header %}
+        <h1 class="name">Shanu Kumawat</h1>
+        <p class="tagline">Software &amp; Systems Engineer</p>
 
-        <div class="content">
-            {% block content %}
-            {%- if section.content %}
-            <div class="post">
-                <div class="post-content">
-                    {{ section.content | safe }}
-                </div>
-            </div>
-            {% else %}
-            <div class="posts">
-                {%- if paginator %}
-                {%- set show_pages = paginator.pages -%}
-                {% else %}
-                {%- set show_pages = section.pages -%}
-                {% endif -%}
-
-                {%- for page in show_pages %}
-                <div class="post on-list">
-                    {{ post_macros::header(page=page) }}
-                    {{ post_macros::content(page=page, summary=true,
-                    show_only_description=page.extra.show_only_description | default(value=false)) }}
-                </div>
-                {% endfor -%}
-
-                {%- if paginator %}
-                <div class="pagination">
-                    <div class="pagination__buttons">
-                        {%- if paginator.previous %}
-                        <span class="button previous">
-                            <a href="{{ paginator.previous | safe }}">
-                                <span class="button__icon">←</span>&nbsp;
-                                <span class="button__text">Newer posts</span>
-                            </a>
-                        </span>
-                        {% endif -%}
-                        {%- if paginator.next %}
-                        <span class="button next">
-                            <a href="{{ paginator.next | safe }}">
-                                <span class="button__text">Older posts</span>&nbsp;
-                                <span class="button__icon">→</span>
-                            </a>
-                        </span>
-                        {% endif -%}
-                    </div>
-                </div>
-                {% endif -%}
-            </div>
-            {% endif -%}
-            {% endblock content %}
+        <div class="box">
+            <p>Hey there! I'm rebuilding my website from scratch — this page is just a placeholder while the new
+                one is in the works.</p>
+            <p>In the meantime, you can reach me here:</p>
+            <ul class="links">
+                <li><span class="label">github</span><a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">github.com/Shanu-Kumawat</a></li>
+                <li><span class="label">linkedin</span><a href="https://linkedin.com/in/shanukumawat" target="_blank" rel="noopener noreferrer">linkedin.com/in/shanukumawat</a></li>
+                <li><span class="label">email</span><a href="mailto:hello@shanukumawat.com">hello@shanukumawat.com</a></li>
+            </ul>
         </div>
 
-        {% block footer %}
-        <footer class="footer">
-            <div class="footer__inner">
-                {%- if config.extra.copyright_html %}
-                <div class="copyright copyright--user">{{ config.extra.copyright_html | safe }}</div>
-                {% else %}
-                <div class="copyright">
-                    {%- if config.extra.author %}
-                    <span>© {{ date_macros::now_year() }} {{ config.extra.author }}</span>
-                    {% else %}
-                    <span>© {{ date_macros::now_year() }} Powered by <a href="https://www.getzola.org/">Zola</a></span>
-                    {% endif -%}
+        <p class="status"><span class="blink">▊</span> status: building ... <span class="ok">[coming soon]</span></p>
+        <p class="prompt"><span class="ps1">shanu@website:~$</span> <span class="blink">▊</span></p>
+    </main>
 
-                    <span class="copyright-theme">
-                        <span class="copyright-theme-sep">:: </span>
-                        Theme: <a href="https://github.com/pawroman/zola-theme-terminimal/">Terminimal</a> by pawroman
-                    </span>
-                </div>
-                {% endif -%}
-            </div>
-        </footer>
-        {% endblock footer %}
+    <footer class="footer">
+        <p>© {{ now() | date(format="%Y") }} Shanu Kumawat</p>
+    </footer>
+    {% endblock content %}
 
-    </div>
-    {%- block extra_body %}
-    {% endblock extra_body -%}
+    <style>
+        :root {
+            --bg: #0d0d0f;
+            --fg: #e6e6e6;
+            --accent: #ff5c5c;
+            --dim: #8a8a8a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--fg);
+            font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem 1.25rem;
+        }
+
+        .terminal {
+            max-width: 640px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .prompt {
+            color: var(--dim);
+            font-size: 0.9rem;
+        }
+
+        .ps1 {
+            color: var(--accent);
+        }
+
+        .cmd {
+            color: var(--fg);
+        }
+
+        .error {
+            color: var(--accent);
+            margin: 0.5rem 0 2rem;
+        }
+
+        .name {
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .tagline {
+            color: var(--dim);
+            margin-bottom: 2rem;
+        }
+
+        .box {
+            border: 1px solid #2a2a2e;
+            border-radius: 6px;
+            padding: 1.5rem;
+            background: #131316;
+            margin-bottom: 2rem;
+        }
+
+        .box p:first-child {
+            margin-bottom: 0.75rem;
+        }
+
+        .box p:nth-child(2) {
+            color: var(--dim);
+            margin-bottom: 1rem;
+        }
+
+        .links {
+            list-style: none;
+        }
+
+        .links li {
+            padding: 0.35rem 0;
+        }
+
+        .label {
+            display: inline-block;
+            width: 6.5rem;
+            color: var(--accent);
+        }
+
+        .links a {
+            color: var(--fg);
+            text-decoration: none;
+            border-bottom: 1px solid #3a3a3f;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .links a:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .status {
+            color: var(--dim);
+            margin-bottom: 1rem;
+        }
+
+        .ok {
+            color: #6bc46b;
+        }
+
+        .blink {
+            color: var(--accent);
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .footer {
+            max-width: 640px;
+            margin: 3rem auto 0;
+            width: 100%;
+            color: var(--dim);
+            font-size: 0.8rem;
+        }
+    </style>
 </body>
 
 </html>
