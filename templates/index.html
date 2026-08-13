@@ -16,7 +16,7 @@
         <p class="error">ERROR: This website is currently under construction.</p>
 
         <h1 class="name">Shanu Kumawat</h1>
-        <p class="tagline">Software &amp; Systems Engineer</p>
+        <p class="tagline">Flutter &amp; Dart Engineer</p>
 
         <div class="box">
             <p>Hey there! I'm rebuilding my website from scratch — this page is just a placeholder while the new
@@ -29,7 +29,7 @@
             </ul>
         </div>
 
-        <p class="status"><span class="blink">▊</span> status: building ... <span class="ok">[coming soon]</span></p>
+        <p class="status"><span class="spinner">⚙</span> status: building ... <span class="ok">[coming soon]</span></p>
         <p class="prompt"><span class="ps1">shanu@website:~$</span> <span class="blink">▊</span></p>
     </main>
 
@@ -89,9 +89,10 @@
         }
 
         .name {
-            font-size: clamp(2rem, 6vw, 3rem);
-            font-weight: 700;
-            letter-spacing: -0.02em;
+            font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+            font-size: clamp(2.25rem, 7vw, 3.5rem);
+            font-weight: 600;
+            letter-spacing: 0.01em;
         }
 
         .tagline {
@@ -154,6 +155,18 @@
         .blink {
             color: var(--accent);
             animation: blink 1s step-end infinite;
+        }
+
+        .spinner {
+            display: inline-block;
+            color: var(--dim);
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         @keyframes blink {

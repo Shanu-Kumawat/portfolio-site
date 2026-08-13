@@ -3,7 +3,7 @@ base_url = "https://shanukumawat.com"
 
 # The site title and description; used in feeds by default.
 title = "Shanu Kumawat"
-description = "Shanu Kumawat — Software & Systems Engineer. New website coming soon."
+description = "Shanu Kumawat — Flutter & Dart Engineer. New website coming soon."
 
 # The default language; used in feeds.
 default_language = "en"
