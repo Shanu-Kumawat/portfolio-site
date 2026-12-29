@@ -33,7 +33,7 @@
       themeToggle.setAttribute("aria-pressed", String(isLight));
     }
     if (metaTheme) {
-      metaTheme.setAttribute("content", isLight ? "#FAFAFA" : "#0A0A0A");
+      metaTheme.setAttribute("content", isLight ? "#F5F2E9" : "#0A0A0A");
     }
   }
 
@@ -110,97 +110,92 @@
     }, 2000);
   }
 
-  if (copyEmailBtn) {
-    copyEmailBtn.addEventListener("click", function () {
-      var email = copyEmailBtn.getAttribute("data-copy-email") || "hello@shanukumawat.com";
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(email).then(
-          function () {
-            showCopiedFeedback(copyEmailBtn, email);
-          },
-          function () {
-            if (fallbackCopy(email)) {
-              showCopiedFeedback(copyEmailBtn, email);
-            } else {
-              document.getElementById("contact").scrollIntoView();
-              document.querySelector(".email").focus();
-              announce("Copy failed. Select the email address below.");
-            }
-          },
-        );
-      } else if (fallbackCopy(email)) {
-        showCopiedFeedback(copyEmailBtn, email);
-      } else {
-        document.getElementById("contact").scrollIntoView();
-        document.querySelector(".email").focus();
-        announce("Copy failed. Select the email address below.");
+  copyEmailBtn.addEventListener("click", async () => {
+    const email = copyEmailBtn.dataset.copyEmail;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      if (!fallbackCopy(email)) {
+        clearTimeout(copyTimer);
+        const range = document.createRange();
+        const node = document.querySelector(".email").firstChild;
+        const start = node.data.indexOf(email);
+        range.setStart(node, start);
+        range.setEnd(node, start + email.length);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        copyEmailBtn.textContent = "Copy failed — copy the selected address";
+        announce(copyEmailBtn.textContent);
+        return;
       }
+    }
+    showCopiedFeedback(copyEmailBtn, email);
+  });
+
+  const cover = document.querySelector(".cover");
+  const canvas = cover.querySelector("canvas");
+  const context = canvas.getContext("2d");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Fixed star positions across visits. Draw only when the sky changes size.
+  function sky() {
+    let state = 731;
+    function random() {
+      state = (state * 16807) % 2147483647;
+      return state / 2147483647;
+    }
+    const width = canvas.clientWidth,
+      height = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio, 2);
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    context.scale(ratio, ratio);
+    for (let i = 0; i < (width * height) / 1260; i++) {
+      const x = random() * width,
+        y = random() * height,
+        size = random() ** 6;
+      context.fillStyle = `rgba(255,255,245,${0.18 + size * 0.7})`;
+      context.beginPath();
+      context.arc(x, y, 0.33 + size * 0.68, 0, Math.PI * 2);
+      context.fill();
+      if (size > 0.93) {
+        context.fillStyle = "rgba(255,255,245,.45)";
+        context.fillRect(x - 3, y - 0.3, 6, 0.6);
+        context.fillRect(x - 0.3, y - 3, 0.6, 6);
+      }
+    }
+  }
+  new ResizeObserver(sky).observe(canvas);
+
+  // The nearest ridge has the greatest displacement. No idle animation loop.
+  const layers = Array.from(cover.querySelectorAll(".moon,img"));
+  let x = 0,
+    y = 0,
+    scheduled = false;
+  function position() {
+    scheduled = false;
+    const scroll = Math.min(scrollY, cover.offsetHeight);
+    layers.forEach((layer, i) => {
+      const dx = x * (i + 1) * 3;
+      const dy = y * i * 2 + scroll * [0.32, 0.2, 0.105, 0.02][i];
+      layer.style.transform = motion.matches ? "" : `translate3d(${dx}px,${dy}px,0)`;
     });
   }
-
-  const clock = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const updateTime = () => (document.querySelector("time").textContent = clock.format(new Date()));
-  updateTime();
-  setInterval(updateTime, 10000);
-
-  // Small monochrome studies of each project's subject.
-  const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
-  const studies = [
-    repeat(5, (i) => `<path d="M${60 + i * 60} 162 L180 35 L${60 + i * 60} 162 M${60 + i * 60} 162 H300"/>`) +
-      repeat(5, (i) => `<circle cx="${60 + i * 60}" cy="162" r="6" fill="var(--bg)"/>`) +
-      '<circle cx="180" cy="35" r="7" fill="var(--accent)"/>',
-    repeat(
-      8,
-      (i) =>
-        `<rect x="${50 + i * 15}" y="${24 + i * 8}" width="150" height="94" fill="var(--hover-bg)"/><path d="M${50 + i * 15} ${38 + i * 8}h150"/>`,
-    ),
-    repeat(24, (i) => `<path transform="rotate(${i * 15} 180 100)" d="M180 27v30l18 15"/>`),
-    repeat(7, (i) => `<ellipse cx="180" cy="${48 + i * 17}" rx="94" ry="25"/>`),
-    repeat(10, (i) => `<path d="M65 ${38 + i * 14}h${120 + 32 * (i % 4)}"/>`) +
-      `<path d="M111 24v155" stroke="var(--accent)"/>`,
-    repeat(
-      13,
-      (i) =>
-        `<path transform="translate(${i * 7} ${i * 3})" d="M70 60l98-36 54 42v72l-98 36-54-42zM70 60l54 42 98-36m-98 36v72"/>`,
-    ),
-    repeat(24, (i) => `<ellipse cx="180" cy="100" rx="83" ry="32" transform="rotate(${i * 7.5} 180 100)"/>`),
-  ];
-  document.querySelectorAll(".work-trigger").forEach((button, i) => {
-    const panel = document.getElementById(button.getAttribute("aria-controls"));
-    const content = panel.querySelector(".work-panel-content");
-    const tags = button.querySelector(".work-tags");
-    tags.className = "stack";
-    content.firstElementChild.append(tags, content.querySelector(".work-links"));
-    content.insertAdjacentHTML(
-      "beforeend",
-      `<svg class="diagram" aria-hidden="true" viewBox="0 0 360 200" fill="none" stroke="currentColor">${studies[i]}</svg>`,
-    );
-    const preview = content.querySelector(".diagram").cloneNode(true);
-    preview.setAttribute("class", "preview");
-    button.append(preview);
-    button.onclick = () => {
-      const open = panel.inert;
-      button.setAttribute("aria-expanded", String(open));
-      button.querySelector(".work-sign").textContent = open ? "−" : "+";
-      panel.inert = !open;
-      panel.dataset.open = String(open);
-    };
-  });
-  const links = [...document.querySelectorAll("nav a")];
-  function markSection() {
-    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const active = links
-      .filter((link) => document.querySelector(link.hash).getBoundingClientRect().top < 110)
-      .pop();
-    links.forEach((link) => {
-      if (link === (atEnd ? links.at(-1) : active)) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
+  function update() {
+    if (!scheduled) requestAnimationFrame(position);
+    scheduled = true;
   }
-  addEventListener("scroll", markSection, { passive: true });
-  markSection();
+  cover.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || motion.matches) return;
+    x = e.clientX / innerWidth - 0.5;
+    y = e.clientY / innerHeight - 0.5;
+    update();
+  });
+  cover.addEventListener("pointerleave", () => {
+    x = y = 0;
+    update();
+  });
+  addEventListener("scroll", update, { passive: true });
+  motion.addEventListener("change", update);
+  update();
 })();

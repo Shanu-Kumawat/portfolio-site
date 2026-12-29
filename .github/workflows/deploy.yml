@@ -24,7 +24,8 @@ jobs:
       - name: Stage site files
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          cp index.html CNAME robots.txt base.css style.css forms.js site.js \
+          cp index.html CNAME robots.txt base.css style.css site.js \
+            divide.webp summit.webp foothills.webp serif.woff2 serif-LICENSE.txt \
             inter.woff2 mono.woff2 inter-LICENSE.txt mono-LICENSE.txt "$RUNNER_TEMP/site/"
 
       - name: Upload static files as artifact

@@ -36,20 +36,6 @@
   outline-offset: 3px;
 }
 
-.work-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 240ms ease;
-}
-
-.work-panel[data-open="true"] {
-  grid-template-rows: 1fr;
-}
-
-.work-panel-inner {
-  overflow: hidden;
-}
-
 .log-list {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
