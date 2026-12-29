@@ -87,7 +87,8 @@
   }
 
   document.addEventListener("keydown", function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.isComposing || e.defaultPrevented || !keys)
+      return;
     var active = document.activeElement;
     if (
       active &&
@@ -101,7 +102,48 @@
     if (e.key === "i" || e.key === "I") {
       toggleTheme();
     }
+    if (e.key.toLowerCase() === "g") {
+      toggleGrid();
+    }
   });
+
+  const grid = document.querySelector("#grid");
+  function toggleGrid() {
+    const enabled = root.toggleAttribute("data-wire");
+    grid?.setAttribute("aria-pressed", String(enabled));
+    announce(enabled ? "Wireframe view" : "Shaded view");
+    document.dispatchEvent(new Event("surfacechange"));
+  }
+  grid?.addEventListener("click", toggleGrid);
+  const shortcuts = document.querySelector("#shortcuts");
+  let keys = true;
+  try {
+    keys = localStorage.getItem("sk-keys") !== "off";
+  } catch {}
+  if (shortcuts) {
+    shortcuts.checked = keys;
+    shortcuts.addEventListener("change", () => {
+      keys = shortcuts.checked;
+      try {
+        localStorage.setItem("sk-keys", keys ? "on" : "off");
+      } catch {}
+    });
+  }
+  addEventListener("pageshow", () => {
+    try {
+      keys = localStorage.getItem("sk-keys") !== "off";
+    } catch {}
+    if (shortcuts) shortcuts.checked = keys;
+    try {
+      const saved = localStorage.getItem("sk-theme");
+      if (saved === "light" || saved === "dark") {
+        root.dataset.theme = saved;
+        syncThemeUI(saved);
+      }
+    } catch {}
+  });
+  if (!copyEmailBtn) return;
+  document.getElementById("print").addEventListener("click", () => window.print());
 
   /* ----------------------------------------------------------------------
          2. Copy Email (Clipboard API with execCommand fallback)
@@ -162,6 +204,14 @@
 
   // Trigger once at the reading edge. Content is visible without scripting.
   const projects = [...document.querySelectorAll("article")];
+  for (const project of projects) {
+    for (const link of project.querySelectorAll(".proof-link")) {
+      link.setAttribute(
+        "aria-label",
+        `${link.textContent.trim().replace("↗", "").trim()} — ${project.querySelector("h3").textContent}`,
+      );
+    }
+  }
   const reveals = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -183,10 +233,8 @@
     queued = false;
   function update() {
     queued = false;
-    const next = Math.max(
-      0,
-      projects.findLastIndex((el) => el.getBoundingClientRect().top < innerHeight * 0.43),
-    );
+    let next = projects.length - 1;
+    while (next > 0 && projects[next].getBoundingClientRect().top >= innerHeight * 0.43) next--;
     if (next === current) return;
     projects[current]?.classList.remove("current");
     current = next;

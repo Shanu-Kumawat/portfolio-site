@@ -20,20 +20,28 @@
     />
     <meta property="og:url" content="https://shanukumawat.com/" />
     <meta property="og:site_name" content="Shanu Kumawat" />
+    <meta property="og:image" content="https://shanukumawat.com/cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Shanu Kumawat, systems and software engineer, over a folded monochrome mesh."
+    />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://shanukumawat.com/cover.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Shanu Kumawat, systems and software engineer, over a folded monochrome mesh."
+    />
     <meta name="twitter:title" content="Shanu Kumawat — Systems &amp; Software Engineer" />
     <meta
       name="twitter:description"
       content="Software engineer building compiler diagnostics, Rust Linux tooling, and offline-first systems."
     />
 
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 40'%3E%3Crect width='46' height='40' fill='%230a0a0a'/%3E%3Cpath fill='%23f5f2e9' d='M2 34 17 6h4L6 34zm8 0L25 6h4L14 34zm8 0L33 6h4L22 34zm9-10 2.5-4.5L39 34h-5zm5-8 2.5-4.5L46 29h-5z'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -77,6 +85,7 @@
     <link rel="preload" as="image" href="fold.webp" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="print.css" media="print" />
     <script defer src="site.js"></script>
     <script defer src="surface.js"></script>
   </head>
@@ -138,7 +147,10 @@
               Selected<br />
               work
             </h2>
-            <p>I build compiler diagnostics, Rust tooling for Linux, and offline-first systems.</p>
+            <p>
+              I’m Shanu, a software engineer based in India. I work on the diagnostics you see when code won’t
+              compile, the tools you use to manage Linux, and apps that keep working offline.
+            </p>
             <a href="#log">Engineering log ↓</a>
             <a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
@@ -146,9 +158,8 @@
             <article>
               <h3>Dart SDK</h3>
               <p>
-                Upstream compiler and static analyzer contributions to dart-lang/sdk. Implemented @Native
-                extension member static diagnostics (CL 482160, resolving #60250), migrated VM FFI static
-                check test suites (CL 478460), and reported analyzer crash #62716.
+                I added analyzer checks for <code>@Native</code> on extension members, migrated the Dart VM’s
+                FFI tests to a new format, and reported an analyzer crash.
               </p>
               <div class="tags">DART / ANALYZER / AST / FFI</div>
               <div class="work-links">
@@ -157,14 +168,14 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="proof-link"
-                  >COMMIT dba9cb9 ↗</a
+                  >Analyzer checks ↗</a
                 >
                 <a
                   href="https://github.com/dart-lang/sdk/commit/b6920ec07cd928f704b4429b3b4134e5b29cfd0f"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="proof-link"
-                  >COMMIT b6920ec ↗</a
+                  >Test migration ↗</a
                 >
                 <a
                   href="https://github.com/dart-lang/sdk/issues/62716"
@@ -179,8 +190,8 @@
             <article>
               <h3>Quickshell Overview</h3>
               <p>
-                Community-backed Hyprland workspace overview widget (500+ stars) built on Quickshell and QML.
-                Maintained and shipped upstream improvements including merged PRs #56 and #57.
+                I maintain a workspace overview for Hyprland built with Quickshell and QML. My upstream
+                contributions include merged pull requests #56 and #57.
               </p>
               <div class="tags">WAYLAND / QML / HYPRLAND / ARCH LINUX</div>
               <div class="work-links">
@@ -189,7 +200,21 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="proof-link"
-                  >GITHUB ↗</a
+                  >GitHub ↗</a
+                >
+                <a
+                  class="proof-link"
+                  href="https://github.com/Shanu-Kumawat/quickshell-overview/pull/56"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >PR #56 ↗</a
+                >
+                <a
+                  class="proof-link"
+                  href="https://github.com/Shanu-Kumawat/quickshell-overview/pull/57"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >PR #57 ↗</a
                 >
               </div>
             </article>
@@ -197,17 +222,17 @@
             <article>
               <h3>Quench</h3>
               <p>
-                Native Linux desktop utility written in Rust with GPUI for inspecting and managing kernel
-                drivers and systemd services with minimal overhead.
+                A native Linux utility for inspecting kernel drivers and managing systemd services from a
+                single Rust desktop interface.
               </p>
               <div class="tags">RUST / GPUI / LINUX DRIVERS / SYSTEMD</div>
               <div class="work-links">
                 <a
-                  href="https://github.com/Shanu-Kumawat"
+                  href="https://github.com/Shanu-Kumawat/Quench"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="proof-link"
-                  >GITHUB PROFILE ↗</a
+                  >GitHub ↗</a
                 >
               </div>
             </article>
@@ -215,17 +240,17 @@
             <article>
               <h3>Intent</h3>
               <p>
-                Local-first Rust desktop and CLI productivity tool pairing a GPU-accelerated GPUI interface
-                with an embedded SQLite engine.
+                A local-first productivity tool with a desktop interface and a command line. Both work with an
+                embedded SQLite database.
               </p>
               <div class="tags">RUST / GPUI / SQLITE / CLI</div>
               <div class="work-links">
                 <a
-                  href="https://github.com/Shanu-Kumawat"
+                  href="https://github.com/Shanu-Kumawat/Intent"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="proof-link"
-                  >GITHUB PROFILE ↗</a
+                  >GitHub ↗</a
                 >
               </div>
             </article>
@@ -233,9 +258,8 @@
             <article>
               <h3>Rent Khata</h3>
               <p>
-                Offline-first rental and property ledger for Indian landlords published on the Google Play
-                Store (com.valgravia.rentkhata). Built with Flutter, Riverpod, and Clean Architecture under
-                Valgravia.
+                An offline rental ledger for landlords in India. I built it with Flutter and Riverpod and
+                published it on Google Play under Valgravia.
               </p>
               <div class="tags">FLUTTER / RIVERPOD / CLEAN ARCH / ANDROID</div>
               <div class="work-links">
@@ -258,10 +282,7 @@
 
             <article>
               <h3>Parallax</h3>
-              <p>
-                Systems-level AI infrastructure exploring KVM and microVM isolation architectures for
-                deterministic, sandboxed coding agent execution.
-              </p>
+              <p>An exploration of how to run coding agents in isolated microVMs using Linux KVM.</p>
               <div class="tags">KVM / MICROVM / LINUX / SYSTEMS</div>
               <div class="work-links">
                 <a
@@ -277,8 +298,8 @@
             <article>
               <h3>Navix</h3>
               <p>
-                Native C++ 3D CAD and finite element analysis environment integrating Dear ImGui and Gmsh
-                meshing workflows.
+                A C++ environment for 3D CAD and finite element analysis. It brings Gmsh mesh generation into
+                a native Dear ImGui interface.
               </p>
               <div class="tags">C++ / IMGUI / GMSH / FEA</div>
               <div class="work-links">
@@ -319,7 +340,7 @@
             </a>
 
             <a
-              href="https://github.com/Shanu-Kumawat/quickshell-overview"
+              href="https://github.com/Shanu-Kumawat/quickshell-overview/pull/57"
               target="_blank"
               rel="noopener noreferrer"
               class="log-row"
@@ -419,7 +440,8 @@
             >X @SHANU_KUMAWAT01 ↗</a
           >
           <a href="https://valgravia.com" target="_blank" rel="noopener noreferrer">VALGRAVIA ↗</a>
-          <a href="mailto:hello@shanukumawat.com">EMAIL</a>
+          <a href="about.html">About this site</a>
+          <button id="print">Print résumé</button>
         </div>
         <button class="motion-switch" hidden aria-label="Pause motion"></button>
 

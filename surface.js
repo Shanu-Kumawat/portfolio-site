@@ -7,6 +7,7 @@
   const home = canvas.parentElement;
   const ending = document.querySelector(".return-art");
   const root = document.documentElement;
+  const lab = document.querySelector("#parameters");
   if (navigator.connection?.saveData) return;
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
   if (!gl) return;
@@ -15,6 +16,7 @@
     uniform vec3 view;
     uniform vec3 touch;
     uniform float phase;
+    uniform float warp;
     out vec3 normal;
     out vec3 point;
     out vec2 uv;
@@ -27,9 +29,9 @@
       float a=cos(turn);
       float b=sin(turn);
       float r=.49+.085*sin(3.*u+.6+t)+.045*cos(5.*u+t)+.019*sin(4.*u+phase);
-      vec2 section=rotate(-1.5*u+.35*sin(u*3.+t))*vec2(r*1.32*a,r*.61*b);
+      vec2 section=rotate(-1.5*u+.35*warp*sin(u*3.+t))*vec2(r*1.32*a,r*.61*b);
       float radius=.96+.135*cos(3.*u+.6)+section.x;
-      vec3 p=vec3(radius*vec2(cos(u),sin(u)),section.y+.46*sin(2.*u+.3+t));
+      vec3 p=vec3(radius*vec2(cos(u),sin(u)),section.y+.46*warp*sin(2.*u+.3+t));
       p.yz=rotate(.62+view.y)*p.yz;
       p.xz=rotate(.32+view.x)*p.xz;
       p.xy=rotate(.62+.28*t)*p.xy;
@@ -55,6 +57,8 @@
     in vec2 uv;
     uniform vec3 view;
     uniform float phase;
+    uniform float grainAmount;
+    uniform bool wire;
     out vec4 color;
     float noise(vec2 xy) {
       vec3 p=fract(xy.xyx*vec3(.1031,.1030,.0973));
@@ -64,6 +68,14 @@
     void main(){
       vec3 n=normalize(normal);
       if(n.z<0.) n=-n;
+      if(wire){
+        // Display every fourth grid line, with derivative-based stroke width.
+        vec2 grid=uv*vec2(80.,36.);
+        vec2 d=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.0001));
+        float line=1.-smoothstep(.15,1.05,min(d.x,d.y));
+        color=vec4(vec3(.0392+line*(.32+.60*n.z)),1.);
+        return;
+      }
       vec3 light=normalize(vec3(-.72+view.x+.11*sin(phase),.85+view.y+.08*sin(phase*.67),.5));
       float diff=max(0.,dot(n,light));
       float spec=max(0.,dot(n,normalize(light+vec3(0,0,1))));
@@ -76,7 +88,7 @@
       ink+=fade*(.22*grooves-.15*pow(abs(grooves),8.))*(.25+ink);
       float grain=noise(gl_FragCoord.xy);
       float dots=step(grain,clamp(ink,0.,1.));
-      float value=mix(clamp(ink,0.,1.),dots,.50);
+      float value=mix(clamp(ink,0.,1.),dots,grainAmount);
       color=vec4(vec3(.0392+.94*value),1.);
     }`;
 
@@ -110,10 +122,46 @@
   const view = gl.getUniformLocation(program, "view");
   const touch = gl.getUniformLocation(program, "touch");
   const phase = gl.getUniformLocation(program, "phase");
+  const wire = gl.getUniformLocation(program, "wire");
+  const warp = gl.getUniformLocation(program, "warp");
+  const grain = gl.getUniformLocation(program, "grainAmount");
+  gl.uniform1f(warp, 1);
+  gl.uniform1f(grain, 0.5);
   function draw(x, y, t) {
+    gl.uniform1i(wire, root.hasAttribute("data-wire") ? 1 : 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3f(view, x, y, t);
     gl.drawElements(gl.TRIANGLE_STRIP, indices.length, gl.UNSIGNED_SHORT, 0);
+  }
+  // The explanation page takes still readings of the same shader. It never
+  // starts the animation loop, including with reduced motion enabled.
+  if (lab) {
+    const inputs = [...lab.querySelectorAll("input")];
+    function sample() {
+      const side = Math.min(1600, Math.round(canvas.clientWidth * devicePixelRatio));
+      if (canvas.width !== side) {
+        canvas.width = canvas.height = side;
+        gl.viewport(0, 0, side, side);
+      }
+      for (const input of inputs) input.nextElementSibling.value = input.value + "%";
+      gl.uniform1f(warp, lab.elements.warp.valueAsNumber / 100);
+      gl.uniform1f(grain, lab.elements.grain.valueAsNumber / 100);
+      draw(0.6, -0.72, 1.3);
+      canvas.style.opacity = 1;
+    }
+    lab.hidden = false;
+    document.querySelector("#fallback").hidden = true;
+    lab.addEventListener("input", sample);
+    lab.addEventListener("reset", () => requestAnimationFrame(sample));
+    document.addEventListener("surfacechange", sample);
+    new ResizeObserver(sample).observe(canvas);
+    canvas.addEventListener("webglcontextlost", () => {
+      canvas.style.opacity = 0;
+      lab.hidden = true;
+      document.querySelector("#fallback").hidden = false;
+    });
+    sample();
+    return;
   }
   let x = 0,
     y = 0,
@@ -238,6 +286,13 @@
   }
   addEventListener("scroll", trackScroll, { passive: true });
   document.addEventListener("visibilitychange", sync);
+  document.addEventListener("surfacechange", () => {
+    if (!running()) canvas.style.opacity = 0;
+    else {
+      last = 0;
+      request();
+    }
+  });
   motion.addEventListener("change", sync);
   canvas.addEventListener("webglcontextlost", sync);
   const visible = new Set();

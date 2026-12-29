@@ -25,6 +25,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/site"
           cp index.html CNAME robots.txt base.css style.css site.js surface.js \
+            about.html 404.html print.css pages.css favicon.svg cover.jpg wire.webp \
             fold.webp anton.woff2 anton-LICENSE.txt \
             inter.woff2 mono.woff2 inter-LICENSE.txt mono-LICENSE.txt "$RUNNER_TEMP/site/"
 

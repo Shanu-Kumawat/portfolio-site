@@ -383,6 +383,29 @@ footer {
   height: clamp(240px, 29vw, 490px);
   z-index: -1;
 }
+[data-wire] :is(.fold, .return-art, .specimen) {
+  background-image: url(wire.webp);
+}
+#print {
+  padding: 12px 0;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.footer-links {
+  justify-content: center;
+}
+.footer-links :is(button, a):hover {
+  opacity: 1;
+  color: var(--fg);
+}
+.footer-inner {
+  row-gap: 8px;
+}
+@media (max-width: 1250px) {
+  .footer-inner {
+    justify-content: center;
+  }
+}
 .return-art #surface {
   position: absolute;
   top: 43%;
