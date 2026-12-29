@@ -33,7 +33,7 @@
       themeToggle.setAttribute("aria-pressed", String(isLight));
     }
     if (metaTheme) {
-      metaTheme.setAttribute("content", isLight ? "#F5F2E9" : "#0A0A0A");
+      metaTheme.setAttribute("content", isLight ? "#F5F5F5" : "#0A0A0A");
     }
   }
 
@@ -131,71 +131,4 @@
     }
     showCopiedFeedback(copyEmailBtn, email);
   });
-
-  const cover = document.querySelector(".cover");
-  const canvas = cover.querySelector("canvas");
-  const context = canvas.getContext("2d");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-
-  // Fixed star positions across visits. Draw only when the sky changes size.
-  function sky() {
-    let state = 731;
-    function random() {
-      state = (state * 16807) % 2147483647;
-      return state / 2147483647;
-    }
-    const width = canvas.clientWidth,
-      height = canvas.clientHeight;
-    const ratio = Math.min(devicePixelRatio, 2);
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    context.scale(ratio, ratio);
-    for (let i = 0; i < (width * height) / 1260; i++) {
-      const x = random() * width,
-        y = random() * height,
-        size = random() ** 6;
-      context.fillStyle = `rgba(255,255,245,${0.18 + size * 0.7})`;
-      context.beginPath();
-      context.arc(x, y, 0.33 + size * 0.68, 0, Math.PI * 2);
-      context.fill();
-      if (size > 0.93) {
-        context.fillStyle = "rgba(255,255,245,.45)";
-        context.fillRect(x - 3, y - 0.3, 6, 0.6);
-        context.fillRect(x - 0.3, y - 3, 0.6, 6);
-      }
-    }
-  }
-  new ResizeObserver(sky).observe(canvas);
-
-  // The nearest ridge has the greatest displacement. No idle animation loop.
-  const layers = Array.from(cover.querySelectorAll(".moon,img"));
-  let x = 0,
-    y = 0,
-    scheduled = false;
-  function position() {
-    scheduled = false;
-    const scroll = Math.min(scrollY, cover.offsetHeight);
-    layers.forEach((layer, i) => {
-      const dx = x * (i + 1) * 3;
-      const dy = y * i * 2 + scroll * [0.32, 0.2, 0.105, 0.02][i];
-      layer.style.transform = motion.matches ? "" : `translate3d(${dx}px,${dy}px,0)`;
-    });
-  }
-  function update() {
-    if (!scheduled) requestAnimationFrame(position);
-    scheduled = true;
-  }
-  cover.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch" || motion.matches) return;
-    x = e.clientX / innerWidth - 0.5;
-    y = e.clientY / innerHeight - 0.5;
-    update();
-  });
-  cover.addEventListener("pointerleave", () => {
-    x = y = 0;
-    update();
-  });
-  addEventListener("scroll", update, { passive: true });
-  motion.addEventListener("change", update);
-  update();
 })();

@@ -67,15 +67,17 @@
         document.documentElement.setAttribute("data-theme", theme);
         var metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-          metaTheme.setAttribute("content", theme === "light" ? "#F5F2E9" : "#0A0A0A");
+          metaTheme.setAttribute("content", theme === "light" ? "#F5F5F5" : "#0A0A0A");
         }
       })();
     </script>
 
-    <link rel="preload" as="font" type="font/woff2" href="serif.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="anton.woff2" crossorigin />
+    <link rel="preload" as="image" href="fold.webp" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="site.js"></script>
+    <script defer src="surface.js"></script>
   </head>
   <body id="top">
     <a href="#main-content" class="skip-link">Skip to content</a>
@@ -108,19 +110,10 @@
     </header>
     <main id="main-content">
       <section class="cover" aria-label="Introduction">
-        <div class="landscape" aria-hidden="true">
-          <canvas></canvas>
-          <div class="moon"></div>
-          <img src="divide.webp" alt="" fetchpriority="high" />
-          <img src="summit.webp" alt="" fetchpriority="high" />
-          <img src="foothills.webp" alt="" />
-        </div>
-        <div class="title">
-          <h1>Shanu Kumawat</h1>
-          <p>Systems &amp; software engineer</p>
-        </div>
+        <div class="fold" aria-hidden="true"><canvas id="surface"></canvas></div>
+        <h1 class="title"><span>Shanu</span> <span>Kumawat</span></h1>
         <div class="margin">
-          <span>India &nbsp; / &nbsp; IST</span>
+          <p>Systems &amp; software engineer<br /><span>India / IST</span></p>
           <a href="#work" class="descend"
             >Selected work
             <svg
@@ -134,15 +127,18 @@
               <path d="M8 0v22m-7-7 7 7 7-7" />
             </svg>
           </a>
-          <a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </div>
       </section>
       <section id="work">
         <div class="container spread">
           <div class="preface">
-            <h2>Selected work</h2>
+            <h2>
+              Selected<br />
+              work
+            </h2>
             <p>I build compiler diagnostics, Rust tooling for Linux, and offline-first systems.</p>
             <a href="#log">Engineering log ↓</a>
+            <a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
           <div class="work-list">
             <article>
@@ -299,7 +295,10 @@
 
       <section id="log">
         <div class="container spread">
-          <h2>Engineering log</h2>
+          <h2>
+            Engineering<br />
+            log
+          </h2>
           <div class="log-list">
             <a
               href="https://play.google.com/store/apps/details?id=com.valgravia.rentkhata"
