@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <title>Shanu Kumawat — Systems &amp; Software Engineer</title>
+  <meta name="description" content="Software engineer building compiler diagnostics, Rust Linux tooling, and offline-first systems." />
+  <link rel="canonical" href="https://shanukumawat.com/" />
+
+  <!-- OpenGraph Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Shanu Kumawat — Systems &amp; Software Engineer" />
+  <meta property="og:description" content="Software engineer building compiler diagnostics, Rust Linux tooling, and offline-first systems." />
+  <meta property="og:url" content="https://shanukumawat.com/" />
+  <meta property="og:site_name" content="Shanu Kumawat" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Shanu Kumawat — Systems &amp; Software Engineer" />
+  <meta name="twitter:description" content="Software engineer building compiler diagnostics, Rust Linux tooling, and offline-first systems." />
+
+  <!-- Minimalist 14x14 Nested Square SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Crect width='14' height='14' fill='%230A0A0A'/%3E%3Crect x='0.75' y='0.75' width='12.5' height='12.5' fill='none' stroke='%23F5F5F5' stroke-width='1.25'/%3E%3Crect x='4.5' y='4.5' width='5' height='5' fill='%23F5F5F5'/%3E%3C/svg%3E" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Shanu Kumawat",
+    "url": "https://shanukumawat.com/",
+    "jobTitle": "Software Engineer",
+    "email": "mailto:hello@shanukumawat.com",
+    "sameAs": [
+      "https://github.com/Shanu-Kumawat",
+      "https://x.com/Shanu_Kumawat01",
+      "https://valgravia.com"
+    ]
+  }
+  </script>
+
+  <!-- Blocking theme initializer to prevent flash of wrong theme (FOUC) -->
+  <script>
+    (function () {
+      var theme = 'dark';
+      try {
+        var saved = localStorage.getItem('sk-theme');
+        if (saved === 'light' || saved === 'dark') {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', theme);
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', theme === 'light' ? '#FAFAFA' : '#0A0A0A');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       VISUAL TOKENS & WCAG-CALIBRATED MONOCHROME SYSTEM
+       ========================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg: #0A0A0A;
+      --surface: #111111;
+      --fg: #F5F5F5;
+      --fg-body: #D6D6D6;
+      --fg-muted: #8A8A8A;
+      --line: #222222;
+      --line-strong: #4A4A4A;
+      --hover-bg: #111111;
+      --focus: #F5F5F5;
+    }
+
+    [data-theme="light"] {
+      --bg: #FAFAFA;
+      --surface: #F2F2F2;
+      --fg: #0A0A0A;
+      --fg-body: #242424;
+      --fg-muted: #595959;
+      --line: #E2E2E2;
+      --line-strong: #9E9E9E;
+      --hover-bg: #F2F2F2;
+      --focus: #0A0A0A;
+    }
+
+    /* ==========================================================================
+       GLOBAL HYGIENE & RESET
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--fg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    /* Enforce min-width: 0 on grid/flex children to prevent overflow on 320px–390px viewports */
+    main,
+    section,
+    header,
+    footer,
+    article,
+    div,
+    p,
+    h1,
+    h2,
+    h3,
+    a,
+    button {
+      min-width: 0;
+    }
+
+    /* Accessibility: Skip Link & Visually Hidden Live Region */
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 14px;
+      background: var(--fg);
+      color: var(--bg);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--fg);
+    }
+
+    .skip-link:focus-visible {
+      top: 12px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Sharp keyboard focus indicators */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    /* Typography helpers */
+    .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+    }
+
+    /* ==========================================================================
+       STICKY HEADER (56px)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--fg);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .primary-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+
+    .primary-nav a {
+      padding: 4px 0;
+      transition: color 150ms ease;
+    }
+
+    .primary-nav a:hover {
+      color: var(--fg);
+    }
+
+    .theme-toggle {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fg);
+      padding: 6px 8px;
+      border: 1px solid var(--line-strong);
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    @media (max-width: 520px) {
+      .primary-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) and (min-width: 521px) {
+      .primary-nav a[href="#contact"] {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       HERO SECTION
+       ========================================================================== */
+    .hero-section {
+      border-bottom: 1px solid var(--line);
+      padding: 48px 0 56px;
+      scroll-margin-top: 56px;
+    }
+
+    @media (min-width: 900px) {
+      .hero-section {
+        padding: 64px 0 72px;
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1.05fr 1fr;
+        gap: 56px;
+      }
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-eyebrow {
+      margin: 0 0 20px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+
+    .hero-title {
+      margin: 0 0 24px;
+      font-family: "Inter", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: clamp(3.2rem, 7vw, 5.8rem);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--fg);
+    }
+
+    .hero-bio {
+      margin: 0 0 32px;
+      max-width: 42ch;
+      font-size: 17px;
+      line-height: 1.58;
+      color: var(--fg-body);
+    }
+
+    .hero-divider {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 0 0 20px;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 24px;
+      margin-bottom: 28px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      margin-bottom: 6px;
+    }
+
+    .meta-value {
+      display: block;
+      font-size: 12px;
+      color: var(--fg-body);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-mono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: 1px solid var(--line-strong);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fg);
+      background-color: transparent;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-mono:hover {
+      background-color: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    /* Bayer 4x4 Canvas Frame */
+    /* Bayer 4x4 Canvas Frame — borderless so the dithered sphere floats cleanly */
+    .canvas-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 540px;
+      background-color: var(--bg);
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 899px) {
+      .canvas-frame {
+        aspect-ratio: 4 / 3;
+        max-height: 440px;
+      }
+    }
+
+    #bayer-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+    }
+
+    /* ==========================================================================
+       SECTION HEADERS
+       ========================================================================== */
+    .section-block {
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 56px;
+    }
+
+    .section-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-heading {
+      margin: 0;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg);
+    }
+
+    .section-index {
+      color: var(--fg-muted);
+      margin-right: 10px;
+    }
+
+    .section-aside {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       SELECTED WORK ACCORDION (CSS Grid 0fr -> 1fr)
+       ========================================================================== */
+    .work-row {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .work-row:last-child {
+      border-bottom: 0;
+    }
+
+    .work-trigger {
+      width: 100%;
+      padding: 22px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      transition: background-color 150ms ease;
+    }
+
+    .work-trigger:hover {
+      background-color: var(--hover-bg);
+    }
+
+    @media (min-width: 768px) {
+      .work-trigger {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+      }
+    }
+
+    .work-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .work-title-group {
+        gap: 24px;
+      }
+    }
+
+    .work-num {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--fg-muted);
+      flex-shrink: 0;
+      width: 24px;
+    }
+
+    .work-title {
+      margin: 0;
+      font-family: "Inter", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--fg);
+    }
+
+    .work-meta-right {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      padding-left: 40px;
+    }
+
+    @media (min-width: 768px) {
+      .work-meta-right {
+        padding-left: 0;
+        justify-content: flex-end;
+      }
+    }
+
+    .work-tags {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+
+    .work-sign {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--fg);
+      flex-shrink: 0;
+      width: 28px;
+      text-align: right;
+    }
+
+    /* Smooth CSS Grid Accordion Panel */
+    .work-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 240ms ease;
+    }
+
+    .work-panel[data-open="true"] {
+      grid-template-rows: 1fr;
+    }
+
+    .work-panel-inner {
+      overflow: hidden;
+    }
+
+    .work-panel-content {
+      padding: 4px 0 28px 40px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .work-panel-content {
+        padding-left: 48px;
+      }
+    }
+
+    @media (min-width: 820px) {
+      .work-panel-content {
+        grid-template-columns: 1.5fr 1fr;
+        gap: 40px;
+      }
+    }
+
+    .work-desc {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--fg-body);
+    }
+
+    .work-ref {
+      margin: 14px 0 0;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--fg-muted);
+    }
+
+    .work-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .proof-link {
+      color: var(--fg);
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+      transition: border-color 150ms ease;
+    }
+
+    .proof-link:hover {
+      border-color: var(--fg);
+    }
+
+    /* ==========================================================================
+       ENGINEERING LOG (4-COLUMN FULL-ROW CLICKABLE LEDGER)
+       ========================================================================== */
+    .log-list {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "meta arrow"
+        "desc desc";
+      gap: 6px 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      transition: background-color 150ms ease;
+    }
+
+    .log-row:last-child {
+      border-bottom: 0;
+    }
+
+    .log-row:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .log-meta-wrap {
+      grid-area: meta;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .log-date {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .log-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--fg);
+      letter-spacing: 0.06em;
+    }
+
+    .log-desc {
+      grid-area: desc;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--fg-body);
+    }
+
+    .log-arrow {
+      grid-area: arrow;
+      font-size: 13px;
+      color: var(--fg-muted);
+      text-align: right;
+      transition: transform 150ms ease, color 150ms ease;
+    }
+
+    .log-row:hover .log-arrow {
+      transform: translate(2px, -2px);
+      color: var(--fg);
+    }
+
+    @media (min-width: 640px) {
+      .log-row {
+        grid-template-columns: 88px 104px 1fr 24px;
+        grid-template-areas: "date tag desc arrow";
+        align-items: baseline;
+        gap: 16px;
+      }
+
+      .log-meta-wrap {
+        display: contents;
+      }
+
+      .log-date {
+        grid-area: date;
+      }
+
+      .log-tag {
+        grid-area: tag;
+      }
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .site-footer {
+      padding: 36px 0 44px;
+      scroll-margin-top: 56px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+
+    .footer-links a {
+      transition: color 150ms ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--fg);
+    }
+
+    .footer-copy {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       REDUCED MOTION
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Visually hidden live region for screen-reader feedback -->
+  <div id="sr-status" class="sr-only" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       STICKY HEADER (56px)
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="Shanu Kumawat Home">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="13" height="13" stroke="currentColor" stroke-width="1" />
+          <rect x="4.5" y="4.5" width="5" height="5" fill="currentColor" />
+        </svg>
+        <span>SHANU KUMAWAT</span>
+      </a>
+
+      <div class="header-right">
+        <nav class="primary-nav" aria-label="Primary">
+          <a href="#work">WORK</a>
+          <a href="#log">LOG</a>
+          <a href="#contact">CONTACT</a>
+        </nav>
+
+        <button
+          id="theme-toggle"
+          type="button"
+          class="theme-toggle"
+          aria-pressed="false"
+        >[LIGHT]</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         HERO SECTION
+         ====================================================================== -->
+    <section id="top" class="hero-section" aria-label="Introduction">
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Left Column: Editorial Lockup -->
+          <div class="hero-left">
+            <p class="hero-eyebrow">00 // SYSTEMS &amp; SOFTWARE</p>
+
+            <h1 class="hero-title">SHANU<br />KUMAWAT</h1>
+
+            <p class="hero-bio">
+              Software engineer building compiler diagnostics, Rust Linux tooling, and offline-first systems.
+            </p>
+
+            <hr class="hero-divider" />
+
+            <div class="hero-meta">
+              <div>
+                <span class="meta-label">FOCUS</span>
+                <span class="meta-value">RUST / DART / C++ / LINUX</span>
+              </div>
+              <div>
+                <span class="meta-label">BASE</span>
+                <span class="meta-value">INDIA / IST</span>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a
+                href="https://github.com/Shanu-Kumawat"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-mono"
+              >GITHUB ↗</a>
+
+              <a
+                href="https://valgravia.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-mono"
+              >VALGRAVIA ↗</a>
+
+              <button
+                id="copy-email-btn"
+                type="button"
+                class="btn-mono"
+                data-copy-email="hello@shanukumawat.com"
+              >COPY EMAIL</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Framed Dual-Calibrated Bayer 4x4 Canvas -->
+          <div class="canvas-frame" id="canvas-container">
+            <canvas
+              id="bayer-canvas"
+              role="img"
+              aria-label="Monochrome 4x4 Bayer dithered geometric sphere illustration"
+            ></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         01 // SELECTED WORK
+         ====================================================================== -->
+    <section id="work" class="section-block" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="section-bar">
+          <h2 id="work-heading" class="section-heading">
+            <span class="section-index">01 //</span>SELECTED WORK
+          </h2>
+          <span class="section-aside">07 INDEXED</span>
+        </div>
+
+        <div class="work-list">
+          <!-- 01 DART SDK (UPSTREAM) — Expanded by default -->
+          <article class="work-row">
+            <button
+              type="button"
+              class="work-trigger"
+              aria-expanded="true"
+              aria-controls="panel-01"
+            >
+              <span class="work-title-group">
+                <span class="work-num">01</span>
+                <h3 class="work-title">DART SDK (UPSTREAM)</h3>
+              </span>
+              <span class="work-meta-right">
+                <span class="work-tags">DART / ANALYZER / AST / FFI</span>
+                <span class="work-sign" aria-hidden="true">[−]</span>
+              </span>
+            </button>
+            <div id="panel-01" class="work-panel" data-open="true">
+              <div class="work-panel-inner">
+                <div class="work-panel-content">
+                  <div>
+                    <p class="work-desc">
+                      Upstream compiler and static analyzer contributions to google/dart-lang/sdk. Implemented @Native extension member static diagnostics (CL 482160, resolving #60250), migrated VM FFI static check test suites (CL 478460), and reported analyzer crash #62716.
+                    </p>
+                    <p class="work-ref">COMMITS: dba9cb9 · b6920ec</p>
+                  </div>
+                  <div class="work-links">
+                    <a
+                      href="https://github.com/dart-lang/sdk/commit/dba9cb988cc310930d8e0c976ad4c8f4b7548adf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >COMMIT dba9cb9 ↗</a>
+                    <a
+                      href="https://github.com/dart-lang/sdk/commit/b6920ec07cd928f704b4429b3b4134e5b29cfd0f"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >COMMIT b6920ec ↗</a>
+                    <a
+                      href="https://github.com/dart-lang/sdk/issues/62716"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >ISSUE #62716 ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 QUICKSHELL-OVERVIEW -->
+          <article class="work-row">
+            <button
+              type="button"
+              class="work-trigger"
+              aria-expanded="false"
+              aria-controls="panel-02"
+            >
+              <span class="work-title-group">
+                <span class="work-num">02</span>
+                <h3 class="work-title">QUICKSHELL-OVERVIEW</h3>
+              </span>
+              <span class="work-meta-right">
+                <span class="work-tags">WAYLAND / QML / HYPRLAND / ARCH LINUX</span>
+                <span class="work-sign" aria-hidden="true">[+]</span>
+              </span>
+            </button>
+            <div id="panel-02" class="work-panel" data-open="false">
+              <div class="work-panel-inner">
+                <div class="work-panel-content">
+                  <div>
+                    <p class="work-desc">
+                      Community-backed Hyprland workspace overview widget (500+ stars) built on Quickshell and QML. Maintained and shipped upstream improvements including merged PRs #56 and #57.
+                    </p>
+                  </div>
+                  <div class="work-links">
+                    <a
+                      href="https://github.com/Shanu-Kumawat/quickshell-overview"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >GITHUB ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 QUENCH -->
+          <article class="work-row">
+            <button
+              type="button"
+              class="work-trigger"
+              aria-expanded="false"
+              aria-controls="panel-03"
+            >
+              <span class="work-title-group">
+                <span class="work-num">03</span>
+                <h3 class="work-title">QUENCH</h3>
+              </span>
+              <span class="work-meta-right">
+                <span class="work-tags">RUST / GPUI / LINUX DRIVERS / SYSTEMD</span>
+                <span class="work-sign" aria-hidden="true">[+]</span>
+              </span>
+            </button>
+            <div id="panel-03" class="work-panel" data-open="false">
+              <div class="work-panel-inner">
+                <div class="work-panel-content">
+                  <div>
+                    <p class="work-desc">
+                      Native Linux desktop utility written in Rust with GPUI for inspecting and managing kernel drivers and systemd services with minimal overhead.
+                    </p>
+                  </div>
+                  <div class="work-links">
+                    <a
+                      href="https://github.com/Shanu-Kumawat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >GITHUB ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04 INTENT -->
+          <article class="work-row">
+            <button
+              type="button"
+              class="work-trigger"
+              aria-expanded="false"
+              aria-controls="panel-04"
+            >
+              <span class="work-title-group">
+                <span class="work-num">04</span>
+                <h3 class="work-title">INTENT</h3>
+              </span>
+              <span class="work-meta-right">
+                <span class="work-tags">RUST / GPUI / SQLITE / CLI</span>
+                <span class="work-sign" aria-hidden="true">[+]</span>
+              </span>
+            </button>
+            <div id="panel-04" class="work-panel" data-open="false">
+              <div class="work-panel-inner">
+                <div class="work-panel-content">
+                  <div>
+                    <p class="work-desc">
+                      Local-first Rust desktop and CLI productivity tool pairing a GPU-accelerated GPUI interface with an embedded SQLite engine.
+                    </p>
+                  </div>
+                  <div class="work-links">
+                    <a
+                      href="https://github.com/Shanu-Kumawat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >GITHUB ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 05 RENT KHATA -->
+          <article class="work-row">
+            <button
+              type="button"
+              class="work-trigger"
+              aria-expanded="false"
+              aria-controls="panel-05"
+            >
+              <span class="work-title-group">
+                <span class="work-num">05</span>
+                <h3 class="work-title">RENT KHATA</h3>
+              </span>
+              <span class="work-meta-right">
+                <span class="work-tags">FLUTTER / RIVERPOD / CLEAN ARCH / ANDROID</span>
+                <span class="work-sign" aria-hidden="true">[+]</span>
+              </span>
+            </button>
+            <div id="panel-05" class="work-panel" data-open="false">
+              <div class="work-panel-inner">
+                <div class="work-panel-content">
+                  <div>
+                    <p class="work-desc">
+                      Offline-first rental and property ledger for Indian landlords published on the Google Play Store (com.valgravia.rentkhata). Built with Flutter, Riverpod, and Clean Architecture under Valgravia.
+                    </p>
+                  </div>
+                  <div class="work-links">
+                    <a
+                      href="https://github.com/Shanu-Kumawat/RentKhata"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >GITHUB ↗</a>
+                    <a
+                      href="https://play.google.com/store/apps/details?id=com.valgravia.rentkhata"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >PLAY STORE ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 06 PARALLAX -->
+          <article class="work-row">
+            <button
+              type="button"
+              class="work-trigger"
+              aria-expanded="false"
+              aria-controls="panel-06"
+            >
+              <span class="work-title-group">
+                <span class="work-num">06</span>
+                <h3 class="work-title">PARALLAX</h3>
+              </span>
+              <span class="work-meta-right">
+                <span class="work-tags">KVM / MICROVM / LINUX / SYSTEMS</span>
+                <span class="work-sign" aria-hidden="true">[+]</span>
+              </span>
+            </button>
+            <div id="panel-06" class="work-panel" data-open="false">
+              <div class="work-panel-inner">
+                <div class="work-panel-content">
+                  <div>
+                    <p class="work-desc">
+                      Systems-level AI infrastructure exploring KVM and microVM isolation architectures for deterministic, sandboxed coding agent execution.
+                    </p>
+                  </div>
+                  <div class="work-links">
+                    <a
+                      href="https://github.com/Shanu-Kumawat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >GITHUB ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 07 NAVIX -->
+          <article class="work-row">
+            <button
+              type="button"
+              class="work-trigger"
+              aria-expanded="false"
+              aria-controls="panel-07"
+            >
+              <span class="work-title-group">
+                <span class="work-num">07</span>
+                <h3 class="work-title">NAVIX</h3>
+              </span>
+              <span class="work-meta-right">
+                <span class="work-tags">C++ / IMGUI / GMSH / FEA</span>
+                <span class="work-sign" aria-hidden="true">[+]</span>
+              </span>
+            </button>
+            <div id="panel-07" class="work-panel" data-open="false">
+              <div class="work-panel-inner">
+                <div class="work-panel-content">
+                  <div>
+                    <p class="work-desc">
+                      Native C++ 3D CAD and finite element analysis environment integrating Dear ImGui and Gmsh meshing workflows.
+                    </p>
+                  </div>
+                  <div class="work-links">
+                    <a
+                      href="https://github.com/Shanu-Kumawat/navix"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="proof-link"
+                    >GITHUB ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         02 // ENGINEERING LOG
+         ====================================================================== -->
+    <section id="log" class="section-block" aria-labelledby="log-heading">
+      <div class="container">
+        <div class="section-bar">
+          <h2 id="log-heading" class="section-heading">
+            <span class="section-index">02 //</span>ENGINEERING LOG
+          </h2>
+          <span class="section-aside">CHRONOLOGICAL</span>
+        </div>
+
+        <div class="log-list">
+          <a
+            href="https://play.google.com/store/apps/details?id=com.valgravia.rentkhata"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="log-row"
+          >
+            <span class="log-meta-wrap">
+              <span class="log-date">2026.12</span>
+              <span class="log-tag">[RELEASE]</span>
+            </span>
+            <span class="log-desc">Published Rent Khata (com.valgravia.rentkhata) on Google Play Store</span>
+            <span class="log-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href="https://github.com/Shanu-Kumawat/quickshell-overview"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="log-row"
+          >
+            <span class="log-meta-wrap">
+              <span class="log-date">2026.12</span>
+              <span class="log-tag">[MERGED]</span>
+            </span>
+            <span class="log-desc">quickshell-overview — merged upstream PRs #57 &amp; #56</span>
+            <span class="log-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href="https://github.com/Shanu-Kumawat/navix"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="log-row"
+          >
+            <span class="log-meta-wrap">
+              <span class="log-date">2026.12</span>
+              <span class="log-tag">[TALK]</span>
+            </span>
+            <span class="log-desc">Technical talk: Navix C++ 3D CAD &amp; FEA architecture</span>
+            <span class="log-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href="https://github.com/dart-lang/sdk/commit/dba9cb988cc310930d8e0c976ad4c8f4b7548adf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="log-row"
+          >
+            <span class="log-meta-wrap">
+              <span class="log-date">2026.05</span>
+              <span class="log-tag">[MERGED]</span>
+            </span>
+            <span class="log-desc">[analyzer/ffi] Check @Native on extension members (dba9cb9 / CL 482160)</span>
+            <span class="log-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href="https://github.com/dart-lang/sdk/issues/62716"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="log-row"
+          >
+            <span class="log-meta-wrap">
+              <span class="log-date">2026.05</span>
+              <span class="log-tag">[ISSUE]</span>
+            </span>
+            <span class="log-desc">Filed Dart analyzer crash report (#62716)</span>
+            <span class="log-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href="https://github.com/dart-lang/sdk/commit/b6920ec07cd928f704b4429b3b4134e5b29cfd0f"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="log-row"
+          >
+            <span class="log-meta-wrap">
+              <span class="log-date">2026.02</span>
+              <span class="log-tag">[MERGED]</span>
+            </span>
+            <span class="log-desc">[vm/ffi] Migrate 9 static check tests to new format (b6920ec / CL 478460)</span>
+            <span class="log-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer id="contact" class="site-footer">
+    <div class="container footer-inner">
+      <a href="#top" aria-label="Back to top" style="display:inline-flex;align-items:center;color:var(--fg);">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="13" height="13" stroke="currentColor" stroke-width="1" />
+          <rect x="4.5" y="4.5" width="5" height="5" fill="currentColor" />
+        </svg>
+      </a>
+
+      <div class="footer-links">
+        <a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+        <a href="https://x.com/Shanu_Kumawat01" target="_blank" rel="noopener noreferrer">X @SHANU_KUMAWAT01 ↗</a>
+        <a href="https://valgravia.com" target="_blank" rel="noopener noreferrer">VALGRAVIA ↗</a>
+        <a href="mailto:hello@shanukumawat.com">EMAIL</a>
+      </div>
+
+      <span class="footer-copy">© 2026 SHANU KUMAWAT</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODULAR APPLICATION SCRIPT (IIFE — ZERO GLOBAL POLLUTION)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var root = document.documentElement;
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      var themeToggle = document.getElementById('theme-toggle');
+      var srStatus = document.getElementById('sr-status');
+      var copyEmailBtn = document.getElementById('copy-email-btn');
+      var canvasContainer = document.getElementById('canvas-container');
+      var displayCanvas = document.getElementById('bayer-canvas');
+
+      /* ----------------------------------------------------------------------
+         Helper: Screen-reader live announcement
+         ---------------------------------------------------------------------- */
+      function announce(message) {
+        if (!srStatus) return;
+        srStatus.textContent = '';
+        window.setTimeout(function () {
+          if (srStatus) srStatus.textContent = message;
+        }, 20);
+      }
+
+      /* ----------------------------------------------------------------------
+         1. Theme Management & Keyboard Shortcut ('I')
+         ---------------------------------------------------------------------- */
+      var bayerRedraw = function () {};
+
+      function getTheme() {
+        return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      }
+
+      function syncThemeUI(theme) {
+        var isLight = theme === 'light';
+        if (themeToggle) {
+          themeToggle.textContent = isLight ? '[DARK]' : '[LIGHT]';
+          themeToggle.setAttribute('aria-pressed', String(isLight));
+        }
+        if (metaTheme) {
+          metaTheme.setAttribute('content', isLight ? '#FAFAFA' : '#0A0A0A');
+        }
+      }
+
+      function setTheme(theme, persist) {
+        var next = theme === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        if (persist) {
+          try {
+            localStorage.setItem('sk-theme', next);
+          } catch (e) {}
+        }
+        syncThemeUI(next);
+        bayerRedraw();
+        announce(next === 'light' ? 'Light theme enabled' : 'Dark theme enabled');
+      }
+
+      function toggleTheme() {
+        setTheme(getTheme() === 'dark' ? 'light' : 'dark', true);
+      }
+
+      syncThemeUI(getTheme());
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+        var active = document.activeElement;
+        if (
+          active &&
+          (active.tagName === 'INPUT' ||
+            active.tagName === 'TEXTAREA' ||
+            active.tagName === 'SELECT' ||
+            active.isContentEditable)
+        ) {
+          return;
+        }
+        if (e.key === 'i' || e.key === 'I') {
+          toggleTheme();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         2. Copy Email (Clipboard API with execCommand fallback)
+         ---------------------------------------------------------------------- */
+      var copyTimer = null;
+
+      function fallbackCopy(text) {
+        var ok = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {
+          ok = false;
+        }
+        return ok;
+      }
+
+      function showCopiedFeedback(button, email) {
+        if (!button) return;
+        button.textContent = 'COPIED';
+        announce('Email address copied to clipboard: ' + email);
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(function () {
+          button.textContent = 'COPY EMAIL';
+        }, 2000);
+      }
+
+      if (copyEmailBtn) {
+        copyEmailBtn.addEventListener('click', function () {
+          var email = copyEmailBtn.getAttribute('data-copy-email') || 'hello@shanukumawat.com';
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(email).then(
+              function () {
+                showCopiedFeedback(copyEmailBtn, email);
+              },
+              function () {
+                if (fallbackCopy(email)) {
+                  showCopiedFeedback(copyEmailBtn, email);
+                } else {
+                  announce('Failed to copy email address');
+                }
+              }
+            );
+          } else if (fallbackCopy(email)) {
+            showCopiedFeedback(copyEmailBtn, email);
+          } else {
+            announce('Failed to copy email address');
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         3. Selected Work Accordion (CSS Grid 0fr -> 1fr)
+         ---------------------------------------------------------------------- */
+      var triggers = document.querySelectorAll('.work-trigger');
+      for (var i = 0; i < triggers.length; i++) {
+        (function (trigger) {
+          trigger.addEventListener('click', function () {
+            var panelId = trigger.getAttribute('aria-controls');
+            var panel = panelId ? document.getElementById(panelId) : null;
+            var sign = trigger.querySelector('.work-sign');
+            var isOpen = trigger.getAttribute('aria-expanded') === 'true';
+            var nextOpen = !isOpen;
+
+            trigger.setAttribute('aria-expanded', String(nextOpen));
+            if (panel) {
+              panel.setAttribute('data-open', String(nextOpen));
+            }
+            if (sign) {
+              sign.textContent = nextOpen ? '[−]' : '[+]';
+            }
+          });
+        })(triggers[i]);
+      }
+
+      /* ----------------------------------------------------------------------
+         4. Dual-Calibrated Bayer 4x4 Ordered Dithering Canvas Engine
+            - Zero per-frame ImageData allocations (pooled offscreen buffer)
+            - Integer Uint32Array ABGR pixel writes
+            - Throttled strictly to ~30 fps
+            - Pauses off-screen (IntersectionObserver) & when tab hidden
+            - Honors prefers-reduced-motion dynamically
+         ---------------------------------------------------------------------- */
+      if (!displayCanvas || !canvasContainer) return;
+
+      var ctx = displayCanvas.getContext('2d', { alpha: false });
+      var offCanvas = document.createElement('canvas');
+      var offCtx = offCanvas.getContext('2d', { alpha: false });
+      if (!ctx || !offCtx) return;
+
+      // Classic 4x4 ordered Bayer threshold matrix normalized to 0..1
+      var BAYER_4X4 = [
+        0 / 16,  8 / 16,  2 / 16, 10 / 16,
+        12 / 16, 4 / 16, 14 / 16,  6 / 16,
+        3 / 16, 11 / 16,  1 / 16,  9 / 16,
+        15 / 16, 7 / 16, 13 / 16,  5 / 16
+      ];
+
+      // Little-endian ABGR packed colors for Uint32Array ImageData writes
+      // Dark mode:  #0A0A0A bg / #F5F5F5 dot
+      // Light mode: #FAFAFA bg / #0A0A0A ink
+      var DARK_BG = 0xFF0A0A0A;
+      var DARK_FG = 0xFFF5F5F5;
+      var LIGHT_BG = 0xFFFAFAFA;
+      var LIGHT_FG = 0xFF0A0A0A;
+
+      var reducedMotionMQ = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+      var prefersReducedMotion = reducedMotionMQ ? reducedMotionMQ.matches : false;
+
+      var gridW = 0;
+      var gridH = 0;
+      var imageData = null;
+      var pixels = null;
+
+      var isIntersecting = true;
+      var isTabVisible = !document.hidden;
+      var rafId = null;
+      var lastFrameTime = 0;
+      var FRAME_INTERVAL = 1000 / 30;
+      var startTime = performance.now();
+
+      // Gently lerped pointer state for quiet editorial physics
+      var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+
+      displayCanvas.addEventListener(
+        'pointermove',
+        function (e) {
+          if (e.pointerType !== 'mouse') return;
+          var rect = displayCanvas.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          pointer.tx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          pointer.ty = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        },
+        { passive: true }
+      );
+
+      displayCanvas.addEventListener(
+        'pointerleave',
+        function () {
+          pointer.tx = 0.5;
+          pointer.ty = 0.5;
+        },
+        { passive: true }
+      );
+
+      function allocateBuffers() {
+        var rect = canvasContainer.getBoundingClientRect();
+        var cssW = Math.max(1, Math.floor(rect.width));
+        var cssH = Math.max(1, Math.floor(rect.height));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var cellSize = window.innerWidth < 640 ? 4 : 3;
+
+        displayCanvas.width = Math.max(1, Math.floor(cssW * dpr));
+        displayCanvas.height = Math.max(1, Math.floor(cssH * dpr));
+        ctx.imageSmoothingEnabled = false;
+
+        var nextW = Math.max(16, Math.floor(cssW / cellSize));
+        var nextH = Math.max(16, Math.floor(cssH / cellSize));
+
+        if (nextW !== gridW || nextH !== gridH || !imageData) {
+          gridW = nextW;
+          gridH = nextH;
+          offCanvas.width = gridW;
+          offCanvas.height = gridH;
+          imageData = offCtx.createImageData(gridW, gridH);
+          pixels = new Uint32Array(imageData.data.buffer);
+        }
+      }
+
+      function renderFrame(timeSec) {
+        if (!pixels || !imageData || gridW === 0 || gridH === 0) return;
+
+        // Smooth pointer easing
+        pointer.x += (pointer.tx - pointer.x) * 0.06;
+        pointer.y += (pointer.ty - pointer.y) * 0.06;
+
+        var isLight = getTheme() === 'light';
+        var bgCol = isLight ? LIGHT_BG : DARK_BG;
+        var fgCol = isLight ? LIGHT_FG : DARK_FG;
+
+        var aspect = gridW / gridH;
+        // Scale sphere radius to ~36-38% of canvas dimension (leaving >=12% breathing room on all sides)
+        var sphereR = 0.62;
+        var sphereR2 = sphereR * sphereR;
+        var haloOuterR = 0.76;
+        var haloSpan = haloOuterR - sphereR;
+
+        // Rotation angles driven slowly by time + subtle pointer offset
+        var rotY = timeSec * 0.22 + (pointer.x - 0.5) * 0.85;
+        var rotX = timeSec * 0.14 + (pointer.y - 0.5) * 0.75;
+        var cosY = Math.cos(rotY);
+        var sinY = Math.sin(rotY);
+        var cosX = Math.cos(rotX);
+        var sinX = Math.sin(rotX);
+
+        // Directional key light (normalized)
+        var lx = 0.48;
+        var ly = -0.36;
+        var lz = 0.80;
+
+        var idx = 0;
+        for (var y = 0; y < gridH; y++) {
+          var ny = ((y + 0.5) / gridH - 0.5) * 2.0;
+          var bayerRowOffset = (y & 3) << 2;
+
+          for (var x = 0; x < gridW; x++) {
+            var nx = ((x + 0.5) / gridW - 0.5) * 2.0 * aspect;
+            var r2 = nx * nx + ny * ny;
+            var lum = 0.0;
+
+            if (r2 < sphereR2) {
+              var nz = Math.sqrt(sphereR2 - r2);
+
+              // Rotate normal for organic contour displacement
+              var rx1 = nx * cosY - nz * sinY;
+              var rz1 = nx * sinY + nz * cosY;
+              var ry2 = ny * cosX - rz1 * sinX;
+              var rz2 = ny * sinX + rz1 * cosX;
+
+              var invR = 1.0 / sphereR;
+              var unx = rx1 * invR;
+              var uny = ry2 * invR;
+              var unz = rz2 * invR;
+
+              // Subtle topographic contour modulation
+              var wave =
+                Math.sin(unx * 6.5 + timeSec * 0.45) *
+                Math.cos(uny * 5.2 - timeSec * 0.35);
+              var contour = 0.5 + 0.5 * Math.sin(unz * 9.0 + wave * 1.9);
+
+              // Screen-space diffuse lighting + soft rim
+              var diff = Math.max(0.0, (nx * lx + ny * ly + nz * lz) * invR);
+              var rim = Math.pow(1.0 - nz * invR, 2.4);
+
+              lum = diff * 0.64 + contour * 0.24 + rim * 0.26;
+            } else {
+              // Smooth radial halo that strictly reaches 0.0 before canvas edges
+              var dist = Math.sqrt(r2);
+              if (dist < haloOuterR) {
+                var t = 1.0 - (dist - sphereR) / haloSpan;
+                lum = t * t * 0.22;
+              } else {
+                lum = 0.0;
+              }
+            }
+
+            if (lum <= 0.001) {
+              // Strictly paint pure page background outside the sphere & halo (zero black corners in Light Mode)
+              pixels[idx++] = bgCol;
+              continue;
+            }
+
+            if (lum > 1.0) lum = 1.0;
+
+            var threshold = BAYER_4X4[bayerRowOffset + (x & 3)];
+            var on;
+
+            if (isLight) {
+              // Light mode: black halftone ink dots on pure #FAFAFA paper
+              var ink = Math.pow(lum, 1.05);
+              on = ink > threshold;
+            } else {
+              // Dark mode: white sculptural dot clusters on pure #0A0A0A background
+              var lit = Math.pow(lum, 1.12);
+              on = lit > threshold;
+            }
+
+            pixels[idx++] = on ? fgCol : bgCol;
+          }
+        }
+
+        offCtx.putImageData(imageData, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(offCanvas, 0, 0, displayCanvas.width, displayCanvas.height);
+      }
+
+      bayerRedraw = function () {
+        var t = prefersReducedMotion ? 1.85 : (performance.now() - startTime) * 0.001;
+        renderFrame(t);
+      };
+
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function tick(now) {
+        if (!isIntersecting || !isTabVisible || prefersReducedMotion) {
+          rafId = null;
+          return;
+        }
+        rafId = requestAnimationFrame(tick);
+
+        if (now - lastFrameTime < FRAME_INTERVAL) return;
+        lastFrameTime = now;
+        renderFrame((now - startTime) * 0.001);
+      }
+
+      function startLoop() {
+        if (prefersReducedMotion || !isIntersecting || !isTabVisible) return;
+        if (rafId === null) {
+          lastFrameTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      // ResizeObserver for crisp responsive reallocation
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(function () {
+          allocateBuffers();
+          bayerRedraw();
+        });
+        ro.observe(canvasContainer);
+      } else {
+        window.addEventListener('resize', function () {
+          allocateBuffers();
+          bayerRedraw();
+        });
+      }
+
+      // Pause when scrolled off-screen
+      if (typeof IntersectionObserver === 'function') {
+        var io = new IntersectionObserver(
+          function (entries) {
+            if (entries && entries.length > 0) {
+              isIntersecting = entries[0].isIntersecting;
+              if (isIntersecting) {
+                startLoop();
+              } else {
+                stopLoop();
+              }
+            }
+          },
+          { threshold: 0.02 }
+        );
+        io.observe(canvasContainer);
+      }
+
+      // Pause when tab is hidden
+      document.addEventListener('visibilitychange', function () {
+        isTabVisible = !document.hidden;
+        if (isTabVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      });
+
+      // Dynamically honor prefers-reduced-motion changes
+      if (reducedMotionMQ) {
+        var onMotionChange = function (e) {
+          prefersReducedMotion = e.matches;
+          if (prefersReducedMotion) {
+            stopLoop();
+            bayerRedraw();
+          } else {
+            startLoop();
+          }
+        };
+        if (typeof reducedMotionMQ.addEventListener === 'function') {
+          reducedMotionMQ.addEventListener('change', onMotionChange);
+        } else if (typeof reducedMotionMQ.addListener === 'function') {
+          reducedMotionMQ.addListener(onMotionChange);
+        }
+      }
+
+      // Initial render
+      allocateBuffers();
+      bayerRedraw();
+      startLoop();
+    })();
+  </script>
+</body>
+</html>

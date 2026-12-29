@@ -1,9 +1,3 @@
-# Build output
-public/
-
-# Zola build artifacts
-*.zwc
-
 # Editor files
 .vscode/
 .idea/
@@ -23,3 +17,4 @@ public/
 # Temporary files
 tmp/
 temp/
+_site/
