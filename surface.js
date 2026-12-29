@@ -4,12 +4,17 @@
   const canvas = document.querySelector("#surface");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const cover = canvas.closest(".cover");
-  if (motion.matches || navigator.connection?.saveData) return;
+  const home = canvas.parentElement;
+  const ending = document.querySelector(".return-art");
+  const root = document.documentElement;
+  if (navigator.connection?.saveData) return;
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
   if (!gl) return;
   const vertex = `#version 300 es
     precision highp float;
     uniform vec3 view;
+    uniform vec3 touch;
+    uniform float phase;
     out vec3 normal;
     out vec3 point;
     out vec2 uv;
@@ -21,13 +26,17 @@
       float turn=v+1.5*u+.5*sin(u+t);
       float a=cos(turn);
       float b=sin(turn);
-      float r=.49+.085*sin(3.*u+.6+t)+.045*cos(5.*u+t);
+      float r=.49+.085*sin(3.*u+.6+t)+.045*cos(5.*u+t)+.019*sin(4.*u+phase);
       vec2 section=rotate(-1.5*u+.35*sin(u*3.+t))*vec2(r*1.32*a,r*.61*b);
       float radius=.96+.135*cos(3.*u+.6)+section.x;
       vec3 p=vec3(radius*vec2(cos(u),sin(u)),section.y+.46*sin(2.*u+.3+t));
       p.yz=rotate(.62+view.y)*p.yz;
       p.xz=rotate(.32+view.x)*p.xz;
       p.xy=rotate(.62+.28*t)*p.xy;
+      vec2 d=touch.xy-p.xy;
+      float pull=touch.z*exp(-3.6*dot(d,d));
+      p.xy+=d*.18*pull;
+      p.z+=.16*pull;
       return p;
     }
     void main(){
@@ -45,6 +54,7 @@
     in vec3 point;
     in vec2 uv;
     uniform vec3 view;
+    uniform float phase;
     out vec4 color;
     float noise(vec2 xy) {
       vec3 p=fract(xy.xyx*vec3(.1031,.1030,.0973));
@@ -54,14 +64,14 @@
     void main(){
       vec3 n=normalize(normal);
       if(n.z<0.) n=-n;
-      vec3 light=normalize(vec3(-.72+view.x,.85+view.y,.5));
+      vec3 light=normalize(vec3(-.72+view.x+.11*sin(phase),.85+view.y+.08*sin(phase*.67),.5));
       float diff=max(0.,dot(n,light));
       float spec=max(0.,dot(n,normalize(light+vec3(0,0,1))));
       float rim=pow(1.-n.z,2.);
       float bands=uv.y*92.+uv.x*18.;
       float grooves=cos(6.2831853*bands);
       float fade=1.-smoothstep(.25,.87,fwidth(bands));
-      float ink=.045+.74*pow(diff,1.5)+.44*pow(spec,17.)+.39*rim;
+      float ink=.04+.74*pow(diff,1.5)+.44*pow(spec,17.)+.39*rim+.095*pow(rim,4.);
       ink*=.76+.24*point.z;
       ink+=fade*(.22*grooves-.15*pow(abs(grooves),8.))*(.25+ink);
       float grain=noise(gl_FragCoord.xy);
@@ -98,81 +108,163 @@
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
   const view = gl.getUniformLocation(program, "view");
+  const touch = gl.getUniformLocation(program, "touch");
+  const phase = gl.getUniformLocation(program, "phase");
   function draw(x, y, t) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3f(view, x, y, t);
     gl.drawElements(gl.TRIANGLE_STRIP, indices.length, gl.UNSIGNED_SHORT, 0);
   }
-  // Let the edges settle after input. Once still, the GPU has no work.
   let x = 0,
     y = 0,
     scroll = 0,
-    targetX = 0,
+    px = 0,
+    py = 0,
+    strength = 0,
+    clock = 0;
+  let targetX = 0,
     targetY = 0,
-    targetScroll = 0;
+    targetScroll = 0,
+    pointerX = 0,
+    pointerY = 0,
+    inside = false;
   let frame = 0,
     last = 0,
-    visible = false,
-    resolution = 1;
+    active = null,
+    resolution = 1,
+    slowFrames = 0,
+    dirty = true;
+  const paused = () => motion.matches || root.hasAttribute("data-paused");
+  const running = () => active && !paused() && !document.hidden && !gl.isContextLost();
+  const controls = document.querySelectorAll(".motion-switch");
+  function sync() {
+    for (const button of controls) {
+      button.hidden = motion.matches || gl.isContextLost();
+      button.title = paused() ? "Resume motion" : "Pause motion";
+      button.setAttribute("aria-label", button.title);
+    }
+    if (motion.matches || gl.isContextLost()) canvas.style.opacity = 0;
+    last = 0;
+    request();
+  }
+  for (const button of controls)
+    button.addEventListener("click", () => {
+      const value = root.toggleAttribute("data-paused");
+      try {
+        localStorage.setItem("sk-pause", value ? "1" : "0");
+      } catch {}
+      sync();
+    });
   function resize() {
-    const side = Math.min(
-      1860,
-      Math.floor(canvas.clientWidth * Math.min(devicePixelRatio, 1.6) * resolution),
+    if (!running()) return;
+    dirty = false;
+    const side = Math.floor(
+      Math.min(1860, canvas.clientWidth * Math.min(devicePixelRatio, 1.6)) * resolution,
     );
     if (canvas.width !== side) {
       canvas.width = canvas.height = side;
       gl.viewport(0, 0, side, side);
     }
-    request();
   }
   function request() {
-    if (!frame && visible && !motion.matches && !document.hidden && !gl.isContextLost())
-      frame = requestAnimationFrame(render);
+    if (!frame && running()) frame = requestAnimationFrame(render);
   }
   function render(now) {
     frame = 0;
-    if (!visible || motion.matches || document.hidden || gl.isContextLost()) return;
-    const delta = now - last;
-    last = now;
-    if (delta > 52 && delta < 140 && resolution > 0.65) {
-      resolution -= 0.08;
-      resize();
+    if (!running()) return;
+    const delta = last ? now - last : 16;
+    const moving =
+      Math.abs(targetX - x) +
+        Math.abs(targetY - y) +
+        Math.abs(targetScroll - scroll) +
+        Math.abs(strength - Number(inside)) >
+      0.002;
+    if (last && !moving && delta < 40) {
+      request();
+      return;
     }
-    const ease = 1 - Math.exp(-Math.min(delta, 45) / 175);
+    slowFrames = delta > (moving ? 40 : 72) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    if (slowFrames >= 5 && resolution > 0.61) {
+      resolution -= 0.1;
+      slowFrames = 0;
+      dirty = true;
+    }
+    if (dirty) resize();
+    last = now;
+    const dt = Math.min(delta, 100);
+    clock += dt * 0.000215;
+    const ease = 1 - Math.exp(-dt / 175);
     x += (targetX - x) * ease;
     y += (targetY - y) * ease;
     scroll += (targetScroll - scroll) * ease;
-    draw(0.6 + x - scroll * 0.58, -0.72 + y + scroll * 0.8, 1.3 + scroll * 1.15 + x * 0.32);
+    px += (pointerX - px) * ease;
+    py += (pointerY - py) * ease;
+    strength += (Number(inside) - strength) * ease;
+    gl.uniform3f(touch, px, py, strength * (1 + Math.min(0.6, Math.hypot(px - pointerX, py - pointerY))));
+    gl.uniform1f(phase, clock);
+    const drift = Math.sin(clock * 0.78);
+    draw(
+      0.6 + x - scroll * 0.58 + 0.085 * drift,
+      -0.72 + y + scroll * 0.8 + 0.06 * Math.sin(clock),
+      1.3 + scroll * 1.15 + x * 0.32 + 0.15 * drift,
+    );
     canvas.style.opacity = 1;
-    if (Math.abs(x - targetX) + Math.abs(y - targetY) + Math.abs(scroll - targetScroll) > 0.0005) request();
+    request();
   }
   function trackScroll() {
-    targetScroll = Math.min(1, Math.max(0, scrollY / cover.offsetHeight));
+    if (!active) return;
+    targetScroll =
+      active === home
+        ? Math.min(1, Math.max(0, scrollY / cover.offsetHeight))
+        : Math.max(0, ending.getBoundingClientRect().top / innerHeight) * 0.26;
     request();
   }
-  cover.addEventListener("pointermove", (e) => {
-    if (motion.matches || e.pointerType === "touch") return;
-    targetX = (e.clientX / innerWidth - 0.5) * 0.64;
-    targetY = (e.clientY / cover.offsetHeight - 0.5) * 0.54;
-    request();
-  });
-  cover.addEventListener("pointerleave", () => {
+  function reset() {
+    inside = false;
     targetX = targetY = 0;
-    request();
-  });
+  }
+  for (const section of [cover, ending.parentElement]) {
+    section.addEventListener("pointermove", (e) => {
+      if (!running() || e.pointerType === "touch") return;
+      const r = canvas.getBoundingClientRect();
+      const sign = active === home ? 1 : -1;
+      inside = true;
+      pointerX = (sign * ((e.clientX - r.left) / r.width - 0.5) * 2) / 0.535;
+      pointerY = ((0.5 - (e.clientY - r.top) / r.height) * 2) / 0.535;
+      targetX = sign * (e.clientX / innerWidth - 0.5) * 0.55;
+      targetY = (e.clientY / innerHeight - 0.5) * 0.45;
+    });
+    section.addEventListener("pointerleave", reset);
+  }
   addEventListener("scroll", trackScroll, { passive: true });
-  document.addEventListener("visibilitychange", request);
-  motion.addEventListener("change", () => {
-    canvas.style.opacity = 0;
-    request();
-  });
-  canvas.addEventListener("webglcontextlost", () => {
-    canvas.style.opacity = 0;
-  });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible) trackScroll();
-  }).observe(cover);
-  new ResizeObserver(resize).observe(canvas);
-  resize();
+  document.addEventListener("visibilitychange", sync);
+  motion.addEventListener("change", sync);
+  canvas.addEventListener("webglcontextlost", sync);
+  const visible = new Set();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRatio > 0) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      active = visible.has(cover) ? home : visible.has(ending) ? ending : null;
+      reset();
+      if (active && canvas.parentElement !== active) {
+        canvas.style.opacity = 0;
+        active.append(canvas);
+        x = y = strength = 0;
+        dirty = true;
+      }
+      trackScroll();
+      scroll = targetScroll;
+      sync();
+    },
+    { rootMargin: "-1px 0px", threshold: 0.001 },
+  );
+  new ResizeObserver(() => {
+    dirty = true;
+  }).observe(canvas);
+  observer.observe(cover);
+  observer.observe(ending);
+  sync();
 })();

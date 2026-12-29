@@ -49,8 +49,35 @@
     announce(next === "light" ? "Light theme enabled" : "Dark theme enabled");
   }
 
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const quiet = () => reduced.matches || root.hasAttribute("data-paused");
+  let transition;
   function toggleTheme() {
-    setTheme(getTheme() === "dark" ? "light" : "dark", true);
+    const switchTheme = () => setTheme(getTheme() === "dark" ? "light" : "dark", true);
+    if (quiet() || !document.startViewTransition) {
+      switchTheme();
+      return;
+    }
+    if (transition) {
+      transition.skipTransition();
+      return;
+    }
+    const rect = themeToggle.getBoundingClientRect();
+    const x = rect.left + rect.width / 2,
+      y = Math.max(0, rect.top + rect.height / 2);
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    transition = document.startViewTransition(switchTheme);
+    transition.ready
+      .then(() => {
+        root.animate(
+          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 520, easing: "cubic-bezier(.4,0,.16,1)", pseudoElement: "::view-transition-new(root)" },
+        );
+      })
+      .catch(() => {});
+    transition.finished.finally(() => {
+      transition = null;
+    });
   }
 
   syncThemeUI(getTheme());
@@ -103,6 +130,7 @@
   function showCopiedFeedback(button, email) {
     if (!button) return;
     button.textContent = "Copied!";
+    if (!quiet()) button.animate([{ clipPath: "inset(50% 0)" }, { clipPath: "inset(0)" }], { duration: 220 });
     announce("Email address copied to clipboard: " + email);
     if (copyTimer) window.clearTimeout(copyTimer);
     copyTimer = window.setTimeout(function () {
@@ -130,5 +158,53 @@
       }
     }
     showCopiedFeedback(copyEmailBtn, email);
+  });
+
+  // Trigger once at the reading edge. Content is visible without scripting.
+  const projects = [...document.querySelectorAll("article")];
+  const reveals = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        reveals.unobserve(target);
+        if (!quiet()) target.classList.add("entered");
+      }
+    },
+    { rootMargin: "0px 0px -6% 0px" },
+  );
+  document.querySelectorAll(".spread h2,article,.log-row,.email").forEach((el) => reveals.observe(el));
+
+  const meter = document.createElement("div");
+  meter.className = "reading";
+  meter.setAttribute("aria-hidden", "true");
+  meter.innerHTML = `<span></span><i></i>${String(projects.length).padStart(2, "0")}`;
+  document.querySelector(".preface").append(meter);
+  let current = -1,
+    queued = false;
+  function update() {
+    queued = false;
+    const next = Math.max(
+      0,
+      projects.findLastIndex((el) => el.getBoundingClientRect().top < innerHeight * 0.43),
+    );
+    if (next === current) return;
+    projects[current]?.classList.remove("current");
+    current = next;
+    projects[current].classList.add("current");
+    meter.firstElementChild.textContent = String(next + 1).padStart(2, "0");
+    meter.style.setProperty("--progress", (next + 1) / projects.length);
+  }
+  function schedule() {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  document.fonts.ready.then(schedule);
+  document.querySelectorAll(".log-row").forEach((row) => {
+    row.addEventListener("pointerenter", (e) => {
+      const rect = row.getBoundingClientRect();
+      row.style.setProperty("--from", e.clientY < rect.top + rect.height / 2 ? "top" : "bottom");
+    });
   });
 })();

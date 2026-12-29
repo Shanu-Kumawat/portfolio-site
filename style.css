@@ -142,7 +142,7 @@ nav a,
   opacity: 0;
 }
 [data-theme="light"] .fold,
-[data-theme="light"] footer::before {
+[data-theme="light"] .return-art {
   filter: invert(1);
 }
 .title {
@@ -373,14 +373,22 @@ footer {
   position: relative;
   isolation: isolate;
 }
-footer::before {
-  content: "";
+.return-art {
+  pointer-events: none;
+  overflow: hidden;
   background: url(fold.webp) center 43% / cover;
   transform: scaleX(-1);
   position: absolute;
   inset: 0 0 auto;
   height: clamp(240px, 29vw, 490px);
   z-index: -1;
+}
+.return-art #surface {
+  position: absolute;
+  top: 43%;
+  transform: translateY(-43%);
+  height: auto;
+  aspect-ratio: 1;
 }
 footer h2 {
   font: var(--mono);
@@ -446,7 +454,286 @@ footer h2 {
     gap: 0 14px;
   }
 }
+/* One horizontal cut connects the lettering, project rules and contact. */
+:root {
+  --out: cubic-bezier(0.16, 0.82, 0.22, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.motion-switch:not([hidden]) {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--fg);
+}
+nav .motion-switch {
+  margin: 0 calc(-0.45 * clamp(18px, 3vw, 54px));
+}
+.motion-switch::before {
+  content: "";
+  width: 6px;
+  height: 13px;
+  border-inline: 2px solid;
+}
+[data-paused] .motion-switch::before {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-right: none;
+  border-left: 11px solid;
+}
+@media (max-width: 420px) {
+  nav {
+    gap: 10px;
+    font-size: 11px;
+    padding: 0 6px;
+    margin-right: -6px;
+  }
+  .seal {
+    width: 34px;
+  }
+  nav .motion-switch {
+    margin: 0 -7px;
+  }
+  #theme-toggle {
+    margin: 0 -8px;
+  }
+}
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(230px, 90%);
+  margin-top: 28px;
+  font: var(--mono);
+  color: var(--fg-muted);
+}
+.reading span {
+  color: var(--fg);
+}
+.reading i {
+  background: var(--line);
+  height: 1px;
+  flex: 1;
+}
+.reading i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  transition: transform 0.46s var(--out);
+}
+@media (max-width: 960px), (max-height: 510px) {
+  .reading {
+    display: none;
+  }
+}
+article h3::before {
+  transition: color 0.25s;
+}
+article.current h3::before,
+article:focus-within h3::before {
+  color: var(--fg);
+}
+article:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--fg-muted);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.45s var(--out);
+}
+article:is(:focus-within, :hover)::after {
+  transform: scaleX(1);
+}
+.seal path {
+  transition: transform 0.4s var(--out);
+}
+.seal:is(:hover, :focus-visible) path:first-child {
+  transform: translateY(-5px);
+}
+.seal:is(:hover, :focus-visible) path:last-child {
+  transform: translateY(5px);
+}
+nav a,
+.preface a,
+.footer-inner a {
+  position: relative;
+}
+nav a::after,
+.preface a::after,
+.footer-inner a::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  inset-inline: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s var(--out);
+}
+nav a:is(:hover, :focus-visible),
+.preface a:hover,
+.footer-inner a:hover {
+  opacity: 1;
+  text-decoration: none;
+}
+:is(nav, .preface, .footer-inner) a:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.log-row {
+  position: relative;
+  isolation: isolate;
+}
+.log-row:hover {
+  opacity: 1;
+  background: none;
+}
+.log-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hover-bg);
+  transform: scaleY(0);
+  transform-origin: var(--from, center);
+  transition: transform 0.25s var(--out);
+}
+.log-row:is(:hover, :focus-visible)::before {
+  transform: scaleY(1);
+}
+.log-row:is(:hover, :focus-visible) .log-date {
+  color: var(--fg);
+}
+.log-desc,
+.log-date {
+  transition:
+    transform 0.25s var(--out),
+    color 0.25s;
+}
+.log-row:is(:hover, :focus-visible) .log-desc {
+  transform: translateX(4px);
+}
+button:active,
+.work-links a:active {
+  scale: 0.97;
+}
+.email:is(:hover, :focus-visible) {
+  text-decoration: none;
+}
+.email {
+  transition: letter-spacing 0.45s var(--out);
+}
+@media (hover: hover) {
+  .email:hover {
+    letter-spacing: 0.008em;
+  }
+  h3 {
+    transition:
+      font-weight 0.38s,
+      letter-spacing 0.38s;
+  }
+  article:hover h3 {
+    font-weight: 635;
+    letter-spacing: -0.055em;
+  }
+}
+@keyframes press {
+  0% {
+    clip-path: inset(48% 100% 48% 0);
+  }
+  45% {
+    clip-path: inset(48% 0 48% 0);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes ink {
+  from {
+    opacity: 0.2;
+    filter: brightness(0.6);
+  }
+}
+@keyframes register {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0.15;
+    translate: 0 7px;
+  }
+}
+@keyframes withdraw {
+  to {
+    translate: 0 14vh;
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-paused]) .fold {
+    animation: ink 0.85s var(--out);
+  }
+  :root:not([data-paused]) .title {
+    animation: press 0.9s 0.08s cubic-bezier(0.43, 0, 0.14, 1) backwards;
+  }
+  :root:not([data-paused]) :is(header, .margin) {
+    animation: settle 0.5s 0.42s var(--out) backwards;
+  }
+  .entered:is(h2, .email) {
+    animation: cut 0.64s var(--out);
+  }
+  article.entered h3 {
+    animation: register 0.55s var(--out);
+  }
+  .log-row.entered .log-tag {
+    animation: settle 0.32s var(--out);
+  }
+  @supports (animation-timeline: view()) {
+    :root:not([data-paused]) .cover {
+      view-timeline: --cover;
+    }
+    :root:not([data-paused]) .title {
+      animation:
+        press 0.9s 0.08s cubic-bezier(0.43, 0, 0.14, 1) backwards,
+        withdraw linear both;
+      animation-timeline: auto, --cover;
+      animation-range:
+        normal,
+        exit 0% exit 65%;
+    }
+  }
+}
+:root[data-paused] {
+  scroll-behavior: auto;
+}
+:root[data-paused] *,
+:root[data-paused] *::before,
+:root[data-paused] *::after {
+  animation: none !important;
+  transition: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
+  .motion-switch:not([hidden]) {
+    display: none;
+  }
   :root {
     scroll-behavior: auto;
   }
