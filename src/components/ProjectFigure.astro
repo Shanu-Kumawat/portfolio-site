@@ -1,0 +1,114 @@
+---
+const { name } = Astro.props;
+const fields = [
+  ["00–03", "id", "Signed 32-bit integer"],
+  ["04–07", "padding", "Aligns the first pointer"],
+  ["08–15", "left", "Pointer to the left child"],
+  ["16–23", "right", "Pointer to the right child"],
+  ["24–31", "payload", "Pointer to bytes"],
+];
+---
+{name === "overview" && (
+  <figure class="wide demo">
+    <figcaption>Moving a floating window · schematic</figcaption>
+    <fieldset>
+      <legend>Choose the workspace for the floating window</legend>
+      <label><input type="radio" name="workspace" checked /> Workspace 1</label>
+      <label><input type="radio" name="workspace" value="second" /> Workspace 2</label>
+      <svg viewBox="0 0 800 220" aria-hidden="true">
+        <g stroke="currentColor" fill="none">
+          <rect x="1" y="1" width="385" height="218" />
+          <rect x="414" y="1" width="385" height="218" />
+          <g opacity=".38">
+            <path d="M14 14h190v192H14z M217 14h156v117H217z M217 144h156v62H217z M427 14h359v192H427z"/>
+            {Array.from({ length: 7 }, (_, i) => <path d={`M30 ${32+i*11}h${[85,127,60][i%3]} M445 ${32+i*11}h${[166,109,65][i%3]}`} />)}
+          </g>
+        </g>
+        <g class="floating">
+          <rect x="131" y="56" width="188" height="115" fill="currentColor" />
+          <path d="M143 73h164M145 89l7 6-7 6m12 0h14" fill="none" stroke="var(--bg)" stroke-width="2"/>
+        </g>
+      </svg>
+    </fieldset>
+  </figure>
+)}
+{name === "navix" && (
+  <figure class="wide">
+    <a href="/media/navix.webp">
+      <img src="/media/navix.webp" width="1918" height="1016" alt="Green triangular mesh over a bellows model in the Navix viewport, with meshing controls on the right." />
+    </a>
+    <figcaption>Surface mesh on a bellows model · open full size ↗</figcaption>
+  </figure>
+)}
+{name === "mesh" && (
+  <figure class="demo">
+    <figcaption>Two elements, four nodes</figcaption>
+    <fieldset>
+      <legend>Highlight a triangle</legend>
+      <label><input type="radio" name="triangle" checked /> A · 1, 2, 3</label>
+      <label><input type="radio" name="triangle" value="second" /> B · 2, 4, 3</label>
+      <svg viewBox="0 0 420 200" role="img" aria-label="Triangle A and triangle B meet along the diagonal between node 2 and node 3.">
+        <g stroke="currentColor" fill="currentColor">
+          <path class="triangle-a" d="M36 25H315L100 175Z"/>
+          <path class="triangle-b" d="M315 25L383 175H100Z"/>
+          <path d="M315 25L100 175" stroke-width="4"/>
+        </g>
+        <g fill="currentColor">
+          <text x="16" y="30">1</text><text x="324" y="23">2</text>
+          <text x="80" y="185">3</text><text x="392" y="180">4</text>
+          <text x="133" y="78">A</text><text x="275" y="135">B</text>
+        </g>
+      </svg>
+    </fieldset>
+  </figure>
+)}
+{name === "rent-khata" && (
+  <figure class="wide">
+    <div class="bills">
+      <img src="/media/electricity-en.webp" width="786" height="412" alt="English bill summary: ₹600 total, ₹0 paid, ₹600 pending." />
+      <img src="/media/electricity-hi.webp" width="786" height="412" alt="Hindi view of the same bill with the same amounts." />
+    </div>
+    <figcaption>Sample room 101 · electricity · (485 − 410) units × ₹8 = ₹600 due</figcaption>
+  </figure>
+)}
+{name === "invoice" && (
+  <figure>
+    <a href="/media/invoice.webp">
+      <img src="/media/invoice.webp" width="1440" height="347" loading="lazy" alt="Rent invoice detail for November 5 to December 4: ₹10,500 total and ₹4,000 paid." />
+    </a>
+    <figcaption>Separate sample · room 102 · rent invoice · ₹6,500 outstanding</figcaption>
+  </figure>
+)}
+{name === "payment" && (
+  <figure>
+    <figcaption>Recording a payment · execution order after the fix</figcaption>
+    <ol class="payment">
+      <li>Save the payment</li>
+      <li>Recalculate the bill status</li>
+      <li>Write the audit entry</li>
+      <li>Prepare receipt data</li>
+      <li>Await notification updates <span>Catch errors here</span></li>
+      <li>Close the sheet and show the receipt if still mounted</li>
+    </ol>
+  </figure>
+)}
+{name === "native-memory-inspector" && (
+  <figure class="wide memory">
+    <figcaption>Inspector layout view · 32 bytes · open full size ↗</figcaption>
+    <a href="/media/fields.webp">
+      <img src="/media/fields.webp" width="1359" height="116" alt="Inspector layout strip: four bytes for id, four bytes of padding, then eight bytes each for left, right and payload." />
+    </a>
+    <fieldset>
+      <legend>BiNode · select a byte range in this 64-bit example</legend>
+      {fields.map(([range, field, description]) => (
+        <label>
+          <input type="radio" name="field" value={field} checked={field === "left"} />
+          <span>{range}</span><b>{field}</b><span>{description}</span>
+        </label>
+      ))}
+      <div class="bytes" aria-hidden="true">
+        {Array.from({length:32}, (_, i) => <span>{String(i).padStart(2, "0")}</span>)}
+      </div>
+    </fieldset>
+  </figure>
+)}

@@ -5,6 +5,197 @@
   margin: clamp(24px, 4vw, 78px) 0 0.32em;
   font-size: clamp(48px, 14vw, 206px);
   line-height: 1.04;
+  text-wrap: balance;
+}
+[data-project="overview"] h1 {
+  font-size: min(10.4vw, 170px);
+}
+[data-project="native-memory-inspector"] h1 {
+  font-size: min(8.1vw, 132px);
+}
+.sources {
+  display: flex;
+  gap: 0 22px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.publication .sources .citation {
+  margin: 0;
+  color: var(--fg);
+}
+.date {
+  font: var(--mono);
+  color: var(--fg-muted);
+  margin-bottom: 14px;
+}
+.publication .wide {
+  width: 100%;
+  margin: 0 auto clamp(36px, 5vw, 84px);
+}
+.publication figure img,
+.demo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.publication figure a {
+  display: block;
+}
+.publication figure a:hover {
+  opacity: 1;
+  cursor: zoom-in;
+}
+.publication figure + p,
+.demo svg {
+  margin-top: 24px;
+}
+.publication figcaption:last-child {
+  margin: 14px 0 0;
+}
+.bills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.payment {
+  list-style: decimal-leading-zero inside;
+  margin: 0;
+  padding: 0;
+}
+.payment li {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+.payment li::marker {
+  color: var(--fg-muted);
+}
+.payment span {
+  display: inline-block;
+  color: var(--bg);
+  background: var(--fg);
+  padding: 3px 8px;
+}
+.publication fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.demo label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  margin-right: 16px;
+  gap: 8px;
+}
+.publication input {
+  margin: 0;
+  accent-color: var(--fg);
+  width: 16px;
+  height: 16px;
+}
+.demo svg {
+  font-size: 16px;
+}
+.floating {
+  transition: transform 0.48s var(--out);
+}
+.demo:has([value="second"]:checked) .floating {
+  transform: translateX(413px);
+}
+.triangle-a,
+.demo:has([value="second"]:checked) .triangle-b {
+  fill-opacity: 0.3;
+}
+.triangle-b,
+.demo:has([value="second"]:checked) .triangle-a {
+  fill-opacity: 0;
+}
+.publication .related {
+  margin: 0 0 24px;
+}
+.contributions {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 clamp(40px, 5vw, 84px);
+}
+.contributions a {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 38% 1fr auto;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: clamp(17px, 1.5vw, 24px);
+  letter-spacing: -0.025em;
+}
+.contributions a span:first-child {
+  font: var(--mono);
+  color: var(--fg-muted);
+  letter-spacing: normal;
+}
+.memory fieldset {
+  margin-top: 32px;
+}
+.memory legend {
+  padding: 0 0 16px;
+  color: var(--fg-body);
+}
+.memory label {
+  display: grid;
+  grid-template-columns: 24px 6em 1fr 2fr;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.memory label:has(:checked) b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bytes {
+  display: grid;
+  grid-template-columns: repeat(32, 1fr);
+  gap: 1px;
+  margin-top: 16px;
+}
+.bytes span {
+  padding: 10px 0;
+  text-align: center;
+  color: var(--fg-body);
+  background: var(--hover-bg);
+}
+.memory:has([value="id"]:checked) .bytes span:nth-child(-n + 4),
+.memory:has([value="padding"]:checked) .bytes span:nth-child(n + 5):nth-child(-n + 8),
+.memory:has([value="left"]:checked) .bytes span:nth-child(n + 9):nth-child(-n + 16),
+.memory:has([value="right"]:checked) .bytes span:nth-child(n + 17):nth-child(-n + 24),
+.memory:has([value="payload"]:checked) .bytes span:nth-child(n + 25) {
+  background: var(--fg);
+  color: var(--bg);
+}
+@media (max-width: 1100px) {
+  .bytes {
+    grid-template-columns: repeat(16, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .bytes {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .memory label {
+    grid-template-columns: 20px 5em 1fr;
+  }
+  .memory label span:last-child {
+    grid-column: 2/-1;
+  }
+  .contributions a {
+    grid-template-columns: 1fr auto;
+  }
+  .contributions a span:first-child {
+    grid-column: 1/-1;
+  }
 }
 .passage {
   display: grid;
@@ -90,9 +281,6 @@
   margin: 0;
   justify-self: start;
 }
-.publication li + li {
-  margin-top: 22px;
-}
 .publication strong {
   display: block;
   font: var(--mono);
@@ -100,6 +288,13 @@
   color: var(--fg);
 }
 @media (max-width: 800px) {
+  [data-project="overview"] h1,
+  [data-project="native-memory-inspector"] h1 {
+    font-size: 17vw;
+  }
+  .bills {
+    grid-template-columns: 1fr;
+  }
   .passage {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -119,7 +314,7 @@
     display: none;
   }
   .publication h1 {
-    font-size: 40pt;
+    font-size: 36pt !important;
     margin: 0 0 12pt;
   }
   .passage {

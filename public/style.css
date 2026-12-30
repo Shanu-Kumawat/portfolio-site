@@ -333,6 +333,17 @@ article:last-child {
 article:first-child {
   padding-top: 0;
 }
+@media screen {
+  article.compact {
+    padding-block: 26px;
+  }
+  .compact h3 {
+    font-size: clamp(25px, 2.25vw, 38px);
+  }
+  .compact p {
+    margin: 10px 0;
+  }
+}
 h3 {
   font:
     570 clamp(30px, 3.1vw, 54px) / 1.08 Inter,

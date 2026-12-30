@@ -1,17 +1,17 @@
 ---
-import { projects } from "../data/projects.mjs";
+import { projects, studyPath, otherWork } from "../data/projects.mjs";
 import { studies } from "../data/studies.mjs";
 
 const { id } = Astro.props;
 const project = projects[id];
 const keys = project.home ?? Object.keys(project.sources);
 ---
-<article id={id}>
+<article id={id} class:list={{ compact: otherWork.includes(id) }}>
   <h3>
     {studies[id] ? (
-      <a class="study-link" href={`/work/${id}/`}>
+      <a class="study-link" href={studyPath(id)}>
         {project.title}
-        <span>Read case study <b aria-hidden="true">→</b></span>
+        <span>{project.action ?? "Read case study"} <b aria-hidden="true">→</b></span>
       </a>
     ) : project.title}
   </h3>

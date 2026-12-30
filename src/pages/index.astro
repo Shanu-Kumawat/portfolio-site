@@ -4,7 +4,7 @@ import Footer from "../components/Footer.astro";
 import ProjectRow from "../components/ProjectRow.astro";
 import LogEntry from "../components/LogEntry.astro";
 import ThemeInit from "../components/ThemeInit.astro";
-import { projects, log } from "../data/projects.mjs";
+import { projectOrder, log } from "../data/projects.mjs";
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -116,7 +116,7 @@ import { projects, log } from "../data/projects.mjs";
             <a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
           <div class="work-list">
-            {Object.keys(projects).map(id => <ProjectRow id={id} />)}
+            {projectOrder.map(id => <ProjectRow id={id} />)}
           </div>
         </div>
       </section>

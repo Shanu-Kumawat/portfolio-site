@@ -16,8 +16,9 @@ npm run dev
 ## What goes where
 
 - `src/pages/index.astro` owns the cover, project list, log and contact. `src/components/` renders shared navigation, the footer and project rows, and applies theme and pause preferences before styles load.
-- `src/data/projects.mjs` holds public project information, HTTPS evidence and dated log entries. Check authorship and merge dates before revising the log. Use stable commit links for implementation claims.
-- `src/data/studies.mjs` holds the case studies. Each key must match a project. Each section names a source on that project. `src/pages/work/[id].astro` builds the routes and the next-study links in record order. `src/layouts/Publication.astro` provides the reading layout.
+- `src/data/projects.mjs` holds public project information, featured and compact ordering, HTTPS evidence and dated log entries. Check authorship and merge dates before revising the log. Use stable commit links for implementation claims. `studySlug` preserves the homepage `#overview` anchor alongside `/work/quickshell-overview/`.
+- `src/data/studies.mjs` holds the case studies and explicit reading order. Each key must match a project. Each section names a source on that project and may cite additional evidence. `src/pages/work/[id].astro` builds the routes and the next-study links. `src/layouts/Publication.astro` provides the reading layout.
+- `src/components/ProjectFigure.astro` contains diagrams and captioned images. Keep interactions usable with a keyboard and scripting disabled. Review visible text in every image, strip metadata, export only the relevant region to `public/media/`, specify its intrinsic dimensions and add the filename to the build inventory. Keep original captures outside the repository.
 - `src/pages/sitemap.xml.js` lists the homepage, colophon and studies. `src/pages/404.astro` uses root-relative assets to support missing nested paths. `public/about.html` forwards old links to `/colophon/` with an immediate HTML refresh and an ordinary fallback link.
 - `public/` is copied verbatim. It contains styles, scripts, fonts and licenses, static artwork, crawler directives and the Pages domain. Keep the reviewed file inventory in `scripts/validate.mjs` current when adding assets or pages.
 - `DESIGN.md` documents the composition and typography. `public/print.css` prints a condensed project portfolio.

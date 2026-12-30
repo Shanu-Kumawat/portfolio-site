@@ -46,6 +46,8 @@ Project rows have a heading, one short description, technology labels and eviden
 
 Use one native anchor for the project title and reading action. Set the action in sentence-case Inter; keep source links in smaller monospaced type. Allow the action to move to its own line. Preserve the same keyboard stop at every width.
 
+Lead with four featured projects, then tighten spacing for smaller projects. Use the publication grid for reading, with full-width figures when scale matters. Preserve color inside application captures. Label diagrams as illustrations, keep explanations in text and prefer native controls for comparing states. The contribution index uses dated anchor links, so individual changes can be cited directly.
+
 Shared navigation links to real destinations. The mark returns home. Reading pages have a separate contextual return link. The contact address sits on the returning surface; the directory below it groups internal links and external profiles in separate columns. Keep copying feedback outside the button and reserve space for it. Label the compact homepage printout “Print portfolio”.
 
 ## Do's and Don'ts

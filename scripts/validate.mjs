@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse } from "parse5";
-import { projects, log } from "../src/data/projects.mjs";
-import { studies } from "../src/data/studies.mjs";
+import { projects, records, log, projectOrder, studyPath } from "../src/data/projects.mjs";
+import { studies, readingOrder } from "../src/data/studies.mjs";
 
 const read = (file) => readFileSync(`dist/${file}`, "utf8");
 const origin = `https://${read("CNAME").trim()}`;
-const routes = ["/", "/colophon/", ...Object.keys(studies).map((id) => `/work/${id}/`)];
+assert.deepEqual([...readingOrder].sort(), Object.keys(studies).sort());
+assert.deepEqual([...projectOrder].sort(), Object.keys(projects).sort());
+const routes = ["/", "/colophon/", ...readingOrder.map(studyPath)];
 const filename = (path) => path.slice(1) + (path.endsWith("/") ? "index.html" : "");
 
 // Astro copies public/ verbatim. Fail closed if an unreviewed file enters the artifact.
@@ -28,6 +30,7 @@ const allowed = new Set([
   "favicon.svg",
   "cover.jpg",
   "wire.webp",
+  ...["navix", "electricity-en", "electricity-hi", "invoice", "fields"].map((name) => `media/${name}.webp`),
   "fold.webp",
   "fold-small.webp",
   ...["anton", "inter", "mono"].flatMap((font) => [`${font}.woff2`, `${font}-LICENSE.txt`]),
@@ -50,7 +53,7 @@ for (const [id, project] of Object.entries(projects)) {
 }
 for (const [i, [date, , id, key]] of log.entries()) {
   assert(/^\d{4}-(0[1-9]|1[0-2])$/.test(date) && (!i || date <= log[i - 1][0]), `Log month: ${date}`);
-  assert(projects[id]?.sources[key], `Unknown evidence: ${id}/${key}`);
+  assert(records[id]?.sources[key], `Unknown evidence: ${id}/${key}`);
 }
 
 const anchors = new Map();
@@ -58,6 +61,10 @@ const refs = [];
 function inspect(node, file) {
   if (node.tagName) {
     const attrs = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
+    if (node.tagName === "img") {
+      assert(attrs.src?.startsWith("/media/") && attrs.alt?.trim(), `Unverified image in ${file}`);
+      assert(Number(attrs.width) > 0 && Number(attrs.height) > 0, `Missing image dimensions in ${file}`);
+    }
     if (attrs.id) {
       const ids = anchors.get(file);
       assert(!ids.has(attrs.id), `Duplicate ID: ${file}#${attrs.id}`);
@@ -69,7 +76,10 @@ function inspect(node, file) {
     if (["og:image", "twitter:image"].includes(attrs.property ?? attrs.name))
       refs.push([file, attrs.content]);
     if (attrs.rel === "canonical") {
-      assert.equal(filename(new URL(attrs.href).pathname), file === "about.html" ? "colophon/index.html" : file);
+      assert.equal(
+        filename(new URL(attrs.href).pathname),
+        file === "about.html" ? "colophon/index.html" : file,
+      );
       assert.equal(new URL(attrs.href).origin, origin);
     }
     if (attrs.type === "application/ld+json") JSON.parse(node.childNodes[0].value);

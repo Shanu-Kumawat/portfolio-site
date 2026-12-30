@@ -1,33 +1,42 @@
 ---
 import Publication from "../../layouts/Publication.astro";
-import { projects } from "../../data/projects.mjs";
-import { studies } from "../../data/studies.mjs";
+import { projects, studyPath, studySlug } from "../../data/projects.mjs";
+import { studies, readingOrder } from "../../data/studies.mjs";
+import ProjectFigure from "../../components/ProjectFigure.astro";
 
 export function getStaticPaths() {
-  const ids = Object.keys(studies);
-  return ids.map((id, i) => ({
-    params: { id },
-    props: { next: ids[(i + 1) % ids.length] },
+  return readingOrder.map((id, i) => ({
+    params: { id: studySlug(id) },
+    props: { id, next: readingOrder[(i + 1) % readingOrder.length] },
   }));
 }
-const { id } = Astro.params;
-const { next } = Astro.props;
+const { id, next } = Astro.props;
 const project = projects[id];
 const study = studies[id];
-const remaining = Object.keys(project.sources).filter(key => !study.sections.some(s => s.source === key));
+const related = study.related;
 ---
-<Publication heading={project.title} intro={study.intro} back={`/#${id}`}>
+<Publication projectId={id} heading={project.title} intro={study.intro} back={`/#${id}`}>
   <div class="passage opening">
-    <div class="tags">{project.role}<br />{project.tags}</div>
+    <div class="tags">{project.role}<br />{project.tags}
+      <div class="sources">{study.links.map(key => <a class="citation" href={project.sources[key][1]}>{project.sources[key][0]} ↗</a>)}</div>
+    </div>
     <div><h2>{study.title}</h2><p>{study.intro}</p></div>
   </div>
-  {study.sections.map(({ title, text, example, source }) => {
-    const [label, url] = project.sources[source];
+  <ProjectFigure name={id} />
+  {id === "dart-sdk" && (
+    <ol class="contributions" aria-label="Jump to a contribution">
+      {study.sections.map(({ anchor, title, date }) => (
+        <li><a href={`#${anchor}`}><span>{date}</span>{title}<span aria-hidden="true">↓</span></a></li>
+      ))}
+    </ol>
+  )}
+  {study.sections.map(({ title, text, example, source, more = [], date, anchor, visual, after = [] }) => {
     return (
-      <section class="passage">
-        <h2>{title}</h2>
+      <section class="passage" id={anchor}>
+        <div>{date && <div class="date">{date}</div>}<h2>{title}</h2></div>
         <div>
           {text.map(paragraph => <p>{paragraph}</p>)}
+          {visual && <ProjectFigure name={visual} />}
           {example && (
             <figure>
               <figcaption>{example.caption}</figcaption>
@@ -36,17 +45,17 @@ const remaining = Object.keys(project.sources).filter(key => !study.sections.som
               </dl>
             </figure>
           )}
-          <a class="citation" href={url}>{label} ↗</a>
+          {after.map(paragraph => <p>{paragraph}</p>)}
+          <div class="sources">
+            {[source, ...more].map(key => <a class="citation" href={project.sources[key][1]}>{project.sources[key][0]} ↗</a>)}
+          </div>
         </div>
       </section>
     );
   })}
-  {remaining.map(key => {
-    const [label, url] = project.sources[key];
-    return <a class="citation" href={url}>{label} ↗</a>;
-  })}
+  {related && <a class="citation related" href={studyPath(related)}>Related: {projects[related].title} →</a>}
   <div class="passage onward">
     <a class="citation" href={`/#${id}`}>← Selected work</a>
-    <a href={`/work/${next}/`}>Next: {projects[next].title} →</a>
+    <a href={studyPath(next)}>Next: {projects[next].title} →</a>
   </div>
 </Publication>

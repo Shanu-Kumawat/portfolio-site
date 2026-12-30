@@ -67,7 +67,13 @@ test("saved theme survives legacy and missing routes", async ({ page }) => {
 
 test("text spacing at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const path of ["/", "/work/dart-sdk/", "/colophon/"]) {
+  for (const path of [
+    "/",
+    "/work/dart-sdk/",
+    "/work/quickshell-overview/",
+    "/work/native-memory-inspector/",
+    "/colophon/",
+  ]) {
     await page.goto(path);
     await page.addStyleTag({
       content:

@@ -102,7 +102,7 @@ article p {
 }
 article,
 article:first-child {
-  padding: 8pt 0;
+  padding: 5pt 0;
   break-inside: avoid;
   border-top: 0.6pt solid #aaa;
   border-bottom: 0;
