@@ -54,6 +54,10 @@
   const quiet = () => reduced.matches || root.hasAttribute("data-paused");
   const controls = document.querySelectorAll(".motion-switch");
   function syncMotion() {
+    if (quiet()) {
+      root.setAttribute("data-settled", "");
+      document.querySelectorAll(".entered").forEach((el) => el.classList.remove("entered"));
+    }
     for (const button of controls) {
       button.hidden = reduced.matches;
       button.title = quiet() ? "Resume motion" : "Pause motion";
@@ -74,21 +78,27 @@
   syncMotion();
   let transition;
   function toggleTheme() {
-    const switchTheme = () => setTheme(getTheme() === "dark" ? "light" : "dark", true);
-    if (quiet() || !document.startViewTransition) {
-      switchTheme();
+    const next = (transition?.target ?? getTheme()) === "dark" ? "light" : "dark";
+    if (transition) {
+      transition.target = next;
+      transition.effect.skipTransition();
+      setTheme(next, true);
       return;
     }
-    if (transition) {
-      transition.skipTransition();
+    if (quiet() || !document.startViewTransition) {
+      setTheme(next, true);
       return;
     }
     const rect = themeToggle.getBoundingClientRect();
     const x = rect.left + rect.width / 2,
       y = Math.max(0, rect.top + rect.height / 2);
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    transition = document.startViewTransition(switchTheme);
-    transition.ready
+    const state = { target: next };
+    transition = state;
+    state.effect = document.startViewTransition(() => {
+      if (getTheme() !== state.target) setTheme(state.target, true);
+    });
+    state.effect.ready
       .then(() => {
         root.animate(
           { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
@@ -96,7 +106,7 @@
         );
       })
       .catch(() => {});
-    transition.finished.finally(() => {
+    state.effect.finished.finally(() => {
       transition = null;
     });
   }
@@ -167,8 +177,7 @@
   }
   addEventListener("pageshow", restorePreferences);
   addEventListener("storage", restorePreferences);
-  if (!copyEmailBtn) return;
-  document.getElementById("print").addEventListener("click", () => window.print());
+  document.getElementById("print")?.addEventListener("click", () => window.print());
 
   /* ----------------------------------------------------------------------
          2. Copy Email (Clipboard API with execCommand fallback)
@@ -196,49 +205,58 @@
     return ok;
   }
 
-  function showCopiedFeedback(button, email) {
-    if (!button) return;
-    button.textContent = "Copied!";
-    if (!quiet()) button.animate([{ clipPath: "inset(50% 0)" }, { clipPath: "inset(0)" }], { duration: 220 });
-    announce("Email address copied to clipboard: " + email);
-    if (copyTimer) window.clearTimeout(copyTimer);
-    copyTimer = window.setTimeout(function () {
-      button.textContent = "Copy email";
-    }, 2000);
-  }
-
-  copyEmailBtn.addEventListener("click", async () => {
-    const email = copyEmailBtn.dataset.copyEmail;
+  copyEmailBtn?.addEventListener("click", async () => {
+    const address = document.querySelector(".email span");
+    const status = document.querySelector("#copy-status");
+    const email = address.textContent;
+    let copied = false;
     try {
       await navigator.clipboard.writeText(email);
+      copied = true;
     } catch {
-      if (!fallbackCopy(email)) {
-        clearTimeout(copyTimer);
-        const range = document.createRange();
-        const node = document.querySelector(".email").firstChild;
-        const start = node.data.indexOf(email);
-        range.setStart(node, start);
-        range.setEnd(node, start + email.length);
-        getSelection().removeAllRanges();
-        getSelection().addRange(range);
-        copyEmailBtn.textContent = "Copy failed — copy the selected address";
-        announce(copyEmailBtn.textContent);
-        return;
-      }
+      copied = fallbackCopy(email);
     }
-    showCopiedFeedback(copyEmailBtn, email);
+    clearTimeout(copyTimer);
+    if (!copied) {
+      address.classList.add("manual");
+      getSelection().selectAllChildren(address);
+      status.textContent = "Copy the selected address manually.";
+      return;
+    }
+    address.classList.remove("manual");
+    status.textContent = "Email copied";
+    copyTimer = setTimeout(() => (status.textContent = ""), 2200);
   });
 
-  // Trigger once at the reading edge. Content is visible without scripting.
-  const projects = [...document.querySelectorAll("article")];
-  for (const project of projects) {
-    for (const link of project.querySelectorAll(".proof-link")) {
-      link.setAttribute(
-        "aria-label",
-        `${link.textContent.trim().replace("↗", "").trim()} — ${project.querySelector("h3").textContent}`,
-      );
-    }
+  const projects = [...document.querySelectorAll(".work-list article")];
+  if (!projects.length) return;
+  for (const link of document.querySelectorAll(".study-link")) {
+    link.addEventListener("click", (e) => {
+      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
+        history.replaceState({ ...history.state, study: link.closest("article").id }, "");
+    });
   }
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
+    const id = history.state?.study;
+    if (!id) return;
+    // WebKit may focus the fragment target before restoring scroll position.
+    document.fonts.ready.then(() =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const active = document.activeElement;
+          const link = document.getElementById(id)?.querySelector(".study-link");
+          if (!link) return;
+          if (active !== link && active !== document.body && !active.matches(":target[tabindex='-1']"))
+            return;
+          link.focus({ preventScroll: true });
+          const rect = link.getBoundingClientRect();
+          if (rect.bottom <= 0 || rect.top >= innerHeight)
+            link.scrollIntoView({ block: "center", behavior: "instant" });
+        }),
+      ),
+    );
+  });
   const reveals = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {

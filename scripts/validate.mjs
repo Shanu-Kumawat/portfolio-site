@@ -7,13 +7,14 @@ import { studies } from "../src/data/studies.mjs";
 
 const read = (file) => readFileSync(`dist/${file}`, "utf8");
 const origin = `https://${read("CNAME").trim()}`;
-const routes = ["/", "/about.html", ...Object.keys(studies).map((id) => `/work/${id}/`)];
+const routes = ["/", "/colophon/", ...Object.keys(studies).map((id) => `/work/${id}/`)];
 const filename = (path) => path.slice(1) + (path.endsWith("/") ? "index.html" : "");
 
 // Astro copies public/ verbatim. Fail closed if an unreviewed file enters the artifact.
 const allowed = new Set([
   ...routes.map(filename),
   "404.html",
+  "about.html",
   "sitemap.xml",
   "robots.txt",
   "CNAME",
@@ -68,7 +69,7 @@ function inspect(node, file) {
     if (["og:image", "twitter:image"].includes(attrs.property ?? attrs.name))
       refs.push([file, attrs.content]);
     if (attrs.rel === "canonical") {
-      assert.equal(filename(new URL(attrs.href).pathname), file);
+      assert.equal(filename(new URL(attrs.href).pathname), file === "about.html" ? "colophon/index.html" : file);
       assert.equal(new URL(attrs.href).origin, origin);
     }
     if (attrs.type === "application/ld+json") JSON.parse(node.childNodes[0].value);

@@ -1,0 +1,96 @@
+const { test, expect } = require("@playwright/test");
+
+test("skip the cover and return to a study by keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#work")).toBeFocused();
+  const link = page.locator("#rent-khata .study-link");
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("h1")).toHaveText("Rent Khata");
+  await page.goBack();
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+});
+
+test("copy success uses a separate confirmation", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto("/#contact");
+  await page.click("#copy-email-btn");
+  expect(await page.evaluate(() => window.copied)).toBe("hello@shanukumawat.com");
+  await expect(page.getByRole("status")).toHaveText("Email copied");
+});
+
+test("reduced motion avoids creating a homepage WebGL context", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.contexts = 0;
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+      if (args[0] === "webgl2") window.contexts++;
+      return original.apply(this, args);
+    };
+  });
+  await page.goto("/");
+  expect(await page.evaluate(() => window.contexts)).toBe(0);
+});
+
+test("copy denial leaves a plain address selected and a stable action", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+    document.execCommand = () => false;
+  });
+  await page.goto("/#contact");
+  await page.click("#copy-email-btn");
+  await expect(page.locator("#copy-email-btn")).toHaveText("Copy email");
+  await expect(page.getByRole("status")).toContainText("manually");
+  expect(await page.evaluate(() => getSelection().toString())).toBe("hello@shanukumawat.com");
+});
+
+test("saved theme survives legacy and missing routes", async ({ page }) => {
+  await page.goto("/");
+  await page.click("#theme-toggle");
+  await page.goto("/about.html");
+  await expect(page).toHaveURL(/\/colophon\/$/);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.goto("/404.html");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("text spacing at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const path of ["/", "/work/dart-sdk/", "/colophon/"]) {
+    await page.goto(path);
+    await page.addStyleTag({
+      content:
+        "*{letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.5!important}p{margin-bottom:2em!important}",
+    });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+  }
+});
+
+test("rapid theme changes and resuming motion preserve intent", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.evaluate(() => {
+    const theme = document.querySelector("#theme-toggle");
+    theme.click();
+    theme.click();
+    const pause = document.querySelector("nav .motion-switch");
+    pause.click();
+    pause.click();
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => document.getAnimations().map((a) => a.animationName))).not.toContain(
+    "press",
+  );
+});

@@ -12,12 +12,8 @@
   position: static;
   margin: 22px var(--edge);
 }
-.notes header a,
 .missing a {
   padding: 14px 0;
-}
-.notes #theme-toggle {
-  font-size: 22px;
 }
 .notes h1 {
   font: 400 clamp(50px, 10vw, 155px) / 1.1 var(--display);

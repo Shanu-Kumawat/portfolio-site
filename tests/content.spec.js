@@ -9,7 +9,7 @@ test("ownership, private status and evidence", async ({ page }) => {
   await expect(page.locator("#parallax")).toContainText("Experimental / Repo coming soon");
   await expect(page.locator("#parallax a")).toHaveCount(0);
   for (const id of Object.keys(projects)) {
-    await expect(page.locator(`#${id} h3`)).toHaveText(projects[id].title);
+    await expect(page.locator(`#${id} h3`)).toContainText(projects[id].title);
     if (studies[id]) await expect(page.locator(`#${id} .study-link`)).toHaveAttribute("href", `/work/${id}/`);
   }
 });
@@ -33,7 +33,7 @@ test("case studies form a complete reading path without scripts", async ({ brows
       await expect(page.locator("[data-review], canvas, button:visible")).toHaveCount(0);
       await page.click(".onward a:last-child");
     }
-    await page.click("header a");
+    await page.click(".back-link");
     await expect(page.locator(`#${ids[0]}`)).toBeInViewport();
   } finally {
     await page.close();

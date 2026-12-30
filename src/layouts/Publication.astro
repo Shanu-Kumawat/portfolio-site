@@ -1,4 +1,6 @@
 ---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
 import ThemeInit from "../components/ThemeInit.astro";
 const { heading, intro, back } = Astro.props;
 const title = `${heading} — Shanu Kumawat`;
@@ -27,16 +29,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="stylesheet" href="/publication.css" />
     <script is:inline defer src="/site.js"></script>
   </head>
-  <body class="notes publication">
-    <a class="skip-link" href="#reading">Skip to content</a>
-    <div id="sr-status" class="sr-only" aria-live="polite"></div>
-    <header>
-      <a href={back}>← Portfolio</a>
-      <button id="theme-toggle" aria-label="Light theme" aria-pressed="false">◐</button>
-    </header>
-    <main class="container" id="reading">
+  <body id="top" class="notes publication">
+    <Header />
+    <main class="container" id="reading" tabindex="-1">
+      <a class="back-link" href={back}>← Selected work</a>
       <h1>{heading}</h1>
       <slot />
     </main>
+    <Footer />
   </body>
 </html>

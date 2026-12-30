@@ -1,0 +1,27 @@
+---
+const { home = false } = Astro.props;
+const root = home ? "" : "/";
+---
+<footer class="container site-footer">
+  <div class="directory">
+    <div class="signature">
+      <a href={home ? "#top" : "/"}>Shanu Kumawat</a>
+      <span>India / IST</span>
+    </div>
+    <div role="navigation" aria-label="Explore">
+      <a href={`${root}#work`}>Selected work</a>
+      <a href={`${root}#log`}>Engineering log</a>
+      <a href="/colophon/" aria-current={Astro.url.pathname === "/colophon/" ? "page" : undefined}>About this site</a>
+    </div>
+    <div role="navigation" aria-label="Elsewhere">
+      <a href="https://github.com/Shanu-Kumawat">GitHub ↗</a>
+      <a href="https://x.com/Shanu_Kumawat01">X ↗</a>
+      <a href="https://valgravia.com">Valgravia ↗</a>
+    </div>
+    {home ? <button id="print">Print portfolio</button> : <a href="/#contact">Contact →</a>}
+  </div>
+  <div class="imprint">
+    <span>© {new Date().getUTCFullYear()} Shanu Kumawat</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>

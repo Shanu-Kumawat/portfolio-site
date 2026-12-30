@@ -23,6 +23,16 @@
   } else start();
 
   function start() {
+    if (!lab && (motion.matches || contrast.matches || root.hasAttribute("data-paused"))) {
+      const resume = () => {
+        document.removeEventListener("motionchange", resume);
+        contrast.removeEventListener("change", resume);
+        start();
+      };
+      document.addEventListener("motionchange", resume);
+      contrast.addEventListener("change", resume);
+      return;
+    }
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
     if (!gl) return;
     const vertex = `#version 300 es

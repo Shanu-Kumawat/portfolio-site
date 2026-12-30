@@ -44,6 +44,10 @@ Use the existing container (1500px maximum) and `--edge` gutter. The work spread
 
 Project rows have a heading, one short description, technology labels and evidence links. Internal reading links use → and external evidence uses ↗. Status text has no link affordance. Case studies use ruled sections, worked examples, source links and a clear return to the originating row.
 
+Use one native anchor for the project title and reading action. Set the action in sentence-case Inter; keep source links in smaller monospaced type. Allow the action to move to its own line. Preserve the same keyboard stop at every width.
+
+Shared navigation links to real destinations. The mark returns home. Reading pages have a separate contextual return link. The contact address sits on the returning surface; the directory below it groups internal links and external profiles in separate columns. Keep copying feedback outside the button and reserve space for it. Label the compact homepage printout “Print portfolio”.
+
 ## Do's and Don'ts
 
 Keep controls keyboard accessible, links distinguishable and reading pages usable without JavaScript. Respect reduced motion and pause. Reserve the opening choreography for the homepage. Avoid extra sculptures, gradient decoration, card grids, scroll interception and decorative badges. Check both themes, 320px reflow, landscape and print before changing typography.

@@ -21,7 +21,9 @@ header,
 .fold,
 .margin a,
 .return-art,
-.footer-inner,
+.site-footer,
+#contact,
+.study-link span,
 .reading,
 .preface a,
 #log,
@@ -124,7 +126,4 @@ article h3 {
 }
 .work-links a {
   margin-left: 9pt;
-}
-.work-links .study-link {
-  display: none;
 }

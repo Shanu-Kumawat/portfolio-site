@@ -2,7 +2,7 @@
   overflow-wrap: anywhere;
 }
 .publication h1 {
-  margin: clamp(56px, 10vh, 140px) 0 0.32em;
+  margin: clamp(24px, 4vw, 78px) 0 0.32em;
   font-size: clamp(48px, 14vw, 206px);
   line-height: 1.04;
 }
@@ -17,8 +17,7 @@
   font-size: clamp(32px, 3.7vw, 64px);
   text-wrap: balance;
 }
-.passage p,
-.publication [data-review] {
+.passage p {
   margin: 0;
   max-width: 64ch;
   font-size: clamp(16px, 1.25vw, 19px);
@@ -91,11 +90,6 @@
   margin: 0;
   justify-self: start;
 }
-.publication [data-review] {
-  margin: 0 0 48px;
-  padding: 0;
-  list-style: none;
-}
 .publication li + li {
   margin-top: 22px;
 }
@@ -119,6 +113,7 @@
     --line: #999;
   }
   .publication header,
+  .back-link,
   .onward,
   .publication .skip-link {
     display: none;
