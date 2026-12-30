@@ -3,6 +3,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this verified main revision to GitHub Pages
+        type: boolean
+        required: true
+        default: false
 
 name: Deploy static site to GH Pages
 
@@ -15,18 +21,21 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium firefox webkit
       - run: npm test
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
         with:
           path: _site
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     permissions:
       pages: write
       contents: read

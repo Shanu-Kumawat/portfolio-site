@@ -18,6 +18,9 @@
 tmp/
 temp/
 _site/
+_preview/
 node_modules/
 test-results/
 playwright-report/
+.astro/
+dist/
