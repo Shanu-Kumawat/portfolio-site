@@ -34,6 +34,7 @@ test.describe("no script", () => {
     await expect(page.locator("button:visible")).toHaveCount(0);
     await page.click('nav a[href="#contact"]');
     await expect(page.locator("a.email")).toBeInViewport();
+    await expect(page.locator("a.email")).toHaveAttribute("href", "mailto:hello@shanukumawat.com");
     await page.click('a[href="about.html"]');
     await expect(page.locator("#fallback")).toBeVisible();
     await expect(page.locator("button:visible")).toHaveCount(0);
