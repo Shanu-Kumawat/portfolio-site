@@ -50,6 +50,8 @@ Lead with four featured projects, then tighten spacing for smaller projects. Use
 
 Shared navigation links to real destinations. The mark returns home. Reading pages have a separate contextual return link. The contact address sits on the returning surface; the directory below it groups internal links and external profiles in separate columns. Keep copying feedback outside the button and reserve space for it. Label the compact homepage printout “Print portfolio”.
 
+Keep Work and Contact visible at small widths. A native disclosure exposes the other destinations without scripting. Personal pages pair a large left-aligned heading with an introduction in Inter. The web résumé uses the same ruled grid, with dates subordinate to roles. Print the résumé as a single column in static Inter, with text contacts, selectable sections and linked evidence.
+
 ## Do's and Don'ts
 
 Keep controls keyboard accessible, links distinguishable and reading pages usable without JavaScript. Respect reduced motion and pause. Reserve the opening choreography for the homepage. Avoid extra sculptures, gradient decoration, card grids, scroll interception and decorative badges. Check both themes, 320px reflow, landscape and print before changing typography.

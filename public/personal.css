@@ -1,0 +1,256 @@
+.personal-intro,
+.cv-section {
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr);
+  gap: 24px 7%;
+  padding: clamp(38px, 6vw, 96px) 0;
+}
+.personal-intro h1 {
+  align-self: start;
+  margin: 0;
+  font-size: min(10vw, 165px);
+  line-height: 1;
+}
+.personal-intro p,
+.cv .role {
+  margin: 0;
+  color: var(--fg);
+  font-size: clamp(24px, 3vw, 50px);
+  line-height: 1.21;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+.personal-intro time,
+.cv-actions time,
+.period {
+  display: block;
+  color: var(--fg-muted);
+  font: var(--mono);
+}
+.personal-intro time {
+  margin-top: 22px;
+}
+.profile-links {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  font: var(--mono);
+  letter-spacing: 0.04em;
+}
+.profile-links a,
+.contacts a {
+  padding: 13px 0;
+}
+.profile-links a,
+.contacts a,
+.personal-intro a,
+.passage a,
+.entry a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.prose p {
+  font-size: clamp(17px, 1.45vw, 22px);
+  line-height: 1.65;
+  max-width: 60ch;
+}
+.prose h2 {
+  margin: 1.35em 0 0.55em;
+}
+.setup dt {
+  align-self: center;
+  font: var(--mono);
+}
+.setup dl div {
+  grid-template-columns: minmax(7em, 29%) 1fr;
+}
+.setup p {
+  margin-top: 28px;
+}
+.crosslinks,
+.contacts,
+.cv-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.crosslinks {
+  margin-bottom: 36px;
+}
+.cv-actions {
+  justify-content: space-between;
+  margin: 4vh 0 5vh;
+  gap: 16px;
+}
+.cv-actions a {
+  padding: 12px 18px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 550;
+}
+.cv-actions span {
+  margin-left: 12px;
+  font: var(--mono);
+}
+.cv h1 {
+  font-size: min(13vw, 210px);
+  margin: 0 0 0.12em;
+}
+.contacts {
+  margin: 18px 0 6vh;
+  font: var(--mono);
+}
+.cv-section {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(32px, 4vw, 64px);
+}
+.entry + .entry {
+  margin-top: 36px;
+}
+.entry h3 {
+  font:
+    580 clamp(21px, 2vw, 32px)/1.27 Inter,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.period {
+  margin-top: 12px;
+}
+.entry p,
+.entry ul {
+  color: var(--fg-body);
+  max-width: 65ch;
+  margin: 12px 0 0;
+  text-wrap: pretty;
+}
+.entry ul {
+  padding-left: 1.1em;
+}
+.entry li + li {
+  margin-top: 0.45em;
+}
+@media (max-width: 800px) {
+  .personal-intro,
+  .cv-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .personal-intro h1 {
+    font-size: 21vw;
+  }
+  .biography .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+  }
+}
+@font-face {
+  font-family: "Inter Print";
+  src: url(/inter-print.woff2) format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Inter Print";
+  src: url(/inter-print-bold.woff2) format("woff2");
+  font-weight: 700;
+}
+@page {
+  margin: 13mm 15mm;
+}
+@media print {
+  .publication .container {
+    width: 100%;
+  }
+  .cv-actions,
+  .profile-links {
+    display: none;
+  }
+  .personal-intro,
+  .cv-section,
+  .contacts {
+    display: block;
+    padding: 0;
+  }
+  .cv,
+  .cv * {
+    font-family: "Inter Print", sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.35;
+    letter-spacing: normal;
+    font-variant-ligatures: none;
+    color: black;
+    text-wrap: wrap;
+    max-width: none;
+    text-transform: none;
+  }
+  .cv h1 {
+    font-family: "Inter Print", sans-serif;
+    letter-spacing: -0.025em;
+    text-transform: none;
+    font-size: 23pt !important;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+  }
+  .cv .role {
+    font-size: 11pt;
+    margin-top: 3pt;
+    letter-spacing: normal;
+  }
+  .contacts {
+    margin: 2pt 0 0;
+  }
+  .contacts a {
+    padding: 0;
+    margin-right: 10pt;
+  }
+  .cv-section {
+    margin-top: 12pt;
+    border: 0;
+  }
+  .cv-section h2 {
+    font:
+      700 12pt/1.25 "Inter Print",
+      sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    border-bottom: 0.6pt solid #666;
+    margin: 0 0 4pt;
+  }
+  .entry {
+    break-inside: avoid;
+  }
+  .entry + .entry {
+    margin-top: 8pt;
+  }
+  .entry h3,
+  .entry a {
+    display: inline;
+    font:
+      700 10.5pt/1.35 "Inter Print",
+      sans-serif;
+    letter-spacing: normal;
+  }
+  .entry .period {
+    display: inline;
+    margin-left: 6pt;
+    font:
+      9pt "Inter Print",
+      sans-serif;
+  }
+  .entry p,
+  .entry ul,
+  .entry li + li {
+    max-width: none;
+    margin: 1.5pt 0 0;
+    text-wrap: wrap;
+  }
+  .skill p {
+    display: inline;
+    margin-left: 6pt;
+  }
+  .skill + .skill {
+    margin-top: 2pt;
+  }
+}

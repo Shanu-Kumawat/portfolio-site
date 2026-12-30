@@ -1,18 +1,21 @@
 {
   "name": "shanu-portfolio",
   "private": true,
-  "engines": { "node": ">=22.23.4" },
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/validate.mjs",
+    "dev": "npm run build && astro dev",
+    "build": "astro build && node scripts/resume.mjs && node scripts/validate.mjs",
     "stage": "npm run build",
     "preview": "npm run build && python3 -m http.server 4174 --bind 127.0.0.1 --directory dist",
-    "test": "npm run build && playwright test"
+    "test": "npm run build && node scripts/check-pdf.mjs && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "axe-core": "4.14.1",
     "astro": "7.4.2",
-    "parse5": "8.0.0"
+    "axe-core": "4.14.1",
+    "parse5": "8.0.0",
+    "pdf-lib": "1.17.1"
   }
 }

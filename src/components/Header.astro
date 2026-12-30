@@ -1,6 +1,13 @@
 ---
 const { home = false } = Astro.props;
 const root = home ? "" : "/";
+const links = [
+  ["About", "/about/"],
+  ["Résumé", "/resume/"],
+  ["Uses", "/uses/"],
+  ["Engineering log", `${root}#log`],
+  ["About this site", "/colophon/"],
+];
 ---
     <a href={home ? "#work" : "#reading"} class="skip-link">{home ? "Skip to selected work" : "Skip to content"}</a>
     <div id="sr-status" class="sr-only" aria-live="polite"></div>
@@ -13,7 +20,16 @@ const root = home ? "" : "/";
         </svg>
       </a>
       <nav aria-label="Primary">
-        <a href={root + "#work"}>Work</a><a href={root + "#log"}>Log</a><a href={root + "#contact"}>Contact</a>
+        <a href={root + "#work"}>Work</a>
+        <a class="desktop-link" href={root + "#log"}>Log</a>
+        <a class="desktop-link" href="/about/" aria-current={Astro.url.pathname === "/about/" ? "page" : undefined}>About</a>
+        <a href={root + "#contact"}>Contact</a>
+        <details class="menu">
+          <summary>Menu</summary>
+          <div>
+            {links.map(([label, href]) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
+          </div>
+        </details>
         {home && <button class="motion-switch" hidden aria-label="Pause motion"></button>}
         <button id="theme-toggle" aria-label="Light theme" aria-pressed="false">
           <svg

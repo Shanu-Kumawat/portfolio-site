@@ -6,4 +6,18 @@ export default defineConfig({
   output: "static",
   compressHTML: false,
   devToolbar: { enabled: false },
+  vite: {
+    plugins: [
+      {
+        name: "resume-preview",
+        configureServer(server) {
+          server.middlewares.use((request, response, next) => {
+            if (request.url !== "/resume.pdf") return next();
+            response.setHeader("Content-Type", "application/pdf");
+            response.end(readFileSync("dist/resume.pdf"));
+          });
+        },
+      },
+    ],
+  },
 });

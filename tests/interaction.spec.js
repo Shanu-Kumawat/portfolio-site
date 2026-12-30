@@ -8,7 +8,7 @@ test("keyboard, history and preferences", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.click('nav a[href="#work"]');
   await expect(page.locator("#work")).toBeInViewport();
-  await page.click('a[href="/colophon/"]');
+  await page.click('footer a[href="/colophon/"]');
   await page.uncheck("#shortcuts");
   await page.goBack();
   await expect(page).toHaveURL(/#work$/);
@@ -35,7 +35,7 @@ test.describe("no script", () => {
     await page.click('nav a[href="#contact"]');
     await expect(page.locator("a.email")).toBeInViewport();
     await expect(page.locator("a.email")).toHaveAttribute("href", "mailto:hello@shanukumawat.com");
-    await page.click('a[href="/colophon/"]');
+    await page.click('footer a[href="/colophon/"]');
     await expect(page.locator("#fallback")).toBeVisible();
     await expect(page.locator("button:visible")).toHaveCount(0);
   });

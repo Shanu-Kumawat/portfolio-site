@@ -9,7 +9,15 @@ test.beforeEach(({ page }) => {
   page.on("response", (response) => expect(response.status(), response.url()).toBeLessThan(400));
 });
 
-for (const path of ["/", "/colophon/", "/404.html", ...Object.keys(studies).map(studyPath)]) {
+for (const path of [
+  "/",
+  "/about/",
+  "/uses/",
+  "/resume/",
+  "/colophon/",
+  "/404.html",
+  ...Object.keys(studies).map(studyPath),
+]) {
   test(`layout and accessibility ${path}`, async ({ page, browserName }) => {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);

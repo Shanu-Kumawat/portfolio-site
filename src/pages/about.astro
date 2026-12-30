@@ -1,0 +1,30 @@
+---
+import Publication from "../layouts/Publication.astro";
+import { profile } from "../data/profile.mjs";
+import { campus } from "../data/projects.mjs";
+---
+<Publication heading="About" intro="I’m Shanu Kumawat, an engineering student at MNNIT Allahabad. I maintain Quickshell Overview and contribute to Dart tooling.">
+  <div class="personal-intro">
+    <h1>About</h1>
+    <p>I’m Shanu Kumawat. I study Engineering &amp; Computational Mechanics at MNNIT Allahabad. I learned a lot of what I know about software by reading the source of tools I used.</p>
+  </div>
+  <div class="passage biography">
+    <div class="profile-links">
+      <a href="/resume/">Résumé →</a>
+      <a href="/uses/">My setup →</a>
+      <a href={`https://${profile.github}`}>GitHub ↗</a>
+      <!--email_off--><a href={`mailto:${profile.email}`}>{profile.email}</a><!--/email_off-->
+    </div>
+    <div class="prose">
+      <p>Sometimes I start with something very specific. I wanted to control the fans on my Linux laptop, so I built <a href="/#quench">Quench</a>. I wanted Vim motions while editing the things I’d committed to doing. That’s where <a href="/#intent">Intent</a> came from.</p>
+      <p>The Linux desktop community was where I got into open source. I wrote <a href="/work/quickshell-overview/">Quickshell Overview</a> for Hyprland, and I still maintain it. A lot of what I’ve learned since then has come from people running it on desktops quite different from mine.</p>
+      <p>One person couldn’t even open the overview. Their system was missing a Qt module I used to round the corners of window previews. A whole workspace switcher was failing to load because of the way I’d drawn a corner.</p>
+      <h2>At MNNIT</h2>
+      <p>My degree and my programming overlap most directly in <a href="/work/navix/">Navix</a>. Suyash Jain and I worked on it in the Department of Applied Mechanics. My part included turning the arrays returned by a mesh generator into edges you can see over a model.</p>
+      <p>I’m also involved with the Computer Coding Club. I built <a href={campus.sources.initial[1]}>MNNIT Proxy</a> to help students set up campus connectivity on Linux. Supporting several distributions meant working on how the tool gets installed and updated, too.</p>
+      <h2>What I’m learning</h2>
+      <p>I’m particularly interested in language runtimes and compiler tooling. When I look for something to work on in the <a href="/work/dart-sdk/">Dart SDK</a>, I usually start by filtering issues. I came across one analyzer crash while investigating something else entirely.</p>
+      <p>I’ve also been exploring what a debugger can show about memory outside the Dart heap. I built a <a href="/work/native-memory-inspector/">prototype inspector</a> to follow pointers and read native structs. I’d like to learn more about memory management in the Linux kernel next.</p>
+    </div>
+  </div>
+</Publication>

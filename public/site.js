@@ -7,6 +7,23 @@
   var themeToggle = document.getElementById("theme-toggle");
   var srStatus = document.getElementById("sr-status");
   var copyEmailBtn = document.getElementById("copy-email-btn");
+  const menu = document.querySelector(".menu");
+  if (menu) {
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      }
+    });
+    const dismiss = (event) => {
+      if (menu.open && !menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("click", dismiss);
+    menu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) menu.open = false;
+    });
+  }
 
   /* ----------------------------------------------------------------------
          Helper: Screen-reader live announcement

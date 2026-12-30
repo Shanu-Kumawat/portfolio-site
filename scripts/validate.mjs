@@ -9,7 +9,7 @@ const read = (file) => readFileSync(`dist/${file}`, "utf8");
 const origin = `https://${read("CNAME").trim()}`;
 assert.deepEqual([...readingOrder].sort(), Object.keys(studies).sort());
 assert.deepEqual([...projectOrder].sort(), Object.keys(projects).sort());
-const routes = ["/", "/colophon/", ...readingOrder.map(studyPath)];
+const routes = ["/", "/about/", "/resume/", "/uses/", "/colophon/", ...readingOrder.map(studyPath)];
 const filename = (path) => path.slice(1) + (path.endsWith("/") ? "index.html" : "");
 
 // Astro copies public/ verbatim. Fail closed if an unreviewed file enters the artifact.
@@ -17,6 +17,11 @@ const allowed = new Set([
   ...routes.map(filename),
   "404.html",
   "about.html",
+  "personal.css",
+  "inter-print.woff2",
+  "inter-print-bold.woff2",
+  "inter-print-LICENSE.txt",
+  "resume.pdf",
   "sitemap.xml",
   "robots.txt",
   "CNAME",

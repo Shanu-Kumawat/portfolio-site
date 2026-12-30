@@ -1,0 +1,41 @@
+---
+import Publication from "../layouts/Publication.astro";
+const groups = [
+  ["Desktop", [
+    ["Operating system", "Arch Linux"],
+    ["Compositor", "Niri"],
+    ["Terminal", "Ghostty"],
+    ["Shell", "Zsh"],
+    ["Editor", "Neovim"],
+  ]],
+  ["Hardware", [
+    ["Laptop", "Acer Nitro V 15 · ANV15-51"],
+    ["Processor", "Intel Core i5-13420H"],
+    ["Memory", "16 GB RAM"],
+    ["Graphics", "Intel UHD Graphics and NVIDIA GeForce RTX 4050 Laptop GPU"],
+  ]],
+];
+---
+<Publication heading="Uses" intro="The Linux desktop, editor and laptop I work on, as of December 2026.">
+  <div class="personal-intro">
+    <h1>Uses</h1>
+    <div>
+      <p>I’m running Niri on Arch Linux. If you found me through <a href="/work/quickshell-overview/">Quickshell Overview</a>, that project targets Hyprland.</p>
+      <time datetime="2026-12-30">Setup on 30 December 2026</time>
+    </div>
+  </div>
+  {groups.map(([heading, rows], index) => (
+    <section class="passage setup">
+      <h2>{heading}</h2>
+      <div>
+        <dl>{rows.map(([label,value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        {index === 0 ? (
+          <p>In Neovim I’ve mapped half-page jumps to keep the cursor centred. I also have mappings for jumping to a type definition, showing a function signature, renaming a symbol and applying code actions.</p>
+        ) : (
+          <p>Fan control on this laptop was the reason I started <a href="/#quench">Quench</a>. It has a desktop interface and a command line that talk to the same Rust daemon.</p>
+        )}
+      </div>
+    </section>
+  ))}
+  <div class="profile-links crosslinks"><a href="/about/">About me →</a><a href="/colophon/">How this site works →</a></div>
+</Publication>

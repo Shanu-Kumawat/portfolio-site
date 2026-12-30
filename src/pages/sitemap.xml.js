@@ -2,7 +2,7 @@ import { readingOrder } from "../data/studies.mjs";
 import { studyPath } from "../data/projects.mjs";
 
 export function GET({ site }) {
-  const routes = ["/", "/colophon/", ...readingOrder.map(studyPath)];
+  const routes = ["/", "/about/", "/resume/", "/uses/", "/colophon/", ...readingOrder.map(studyPath)];
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

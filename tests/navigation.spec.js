@@ -69,6 +69,9 @@ test("text spacing at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   for (const path of [
     "/",
+    "/about/",
+    "/uses/",
+    "/resume/",
     "/work/dart-sdk/",
     "/work/quickshell-overview/",
     "/work/native-memory-inspector/",

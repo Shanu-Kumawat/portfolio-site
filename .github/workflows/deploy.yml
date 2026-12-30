@@ -24,6 +24,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npx playwright install --with-deps --only-shell chromium firefox webkit
       - run: npm test
       - uses: actions/upload-pages-artifact@v5
