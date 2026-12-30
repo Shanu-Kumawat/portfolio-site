@@ -486,6 +486,25 @@ footer h2 {
   animation: none;
   mix-blend-mode: normal;
 }
+@media (max-width: 620px) {
+  .fold, .return-art {
+    background-image: url(fold-small.webp);
+  }
+}
+html:not(.js) :is(#theme-toggle, #copy-email-btn, #print, #grid, .keys) {
+  display: none;
+}
+@media (forced-colors: active) {
+  .fold, .return-art {
+    visibility: hidden;
+  }
+  a {
+    text-decoration: underline;
+  }
+  button {
+    outline: 1px solid ButtonText;
+  }
+}
 .motion-switch:not([hidden]) {
   width: 44px;
   height: 44px;

@@ -1,0 +1,12 @@
+{
+  "name": "shanu-portfolio",
+  "private": true,
+  "scripts": {
+    "stage": "node scripts/stage.mjs",
+    "test": "npm run stage && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "axe-core": "4.14.1"
+  }
+}

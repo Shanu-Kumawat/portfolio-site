@@ -54,8 +54,7 @@
         "email": "mailto:hello@shanukumawat.com",
         "sameAs": [
           "https://github.com/Shanu-Kumawat",
-          "https://x.com/Shanu_Kumawat01",
-          "https://valgravia.com"
+          "https://x.com/Shanu_Kumawat01"
         ]
       }
     </script>
@@ -82,7 +81,8 @@
     </script>
 
     <link rel="preload" as="font" type="font/woff2" href="anton.woff2" crossorigin />
-    <link rel="preload" as="image" href="fold.webp" />
+    <link rel="preload" as="image" href="fold-small.webp" media="(max-width: 620px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="fold.webp" media="(width > 620px)" fetchpriority="high" />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="print.css" media="print" />

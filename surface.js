@@ -8,10 +8,24 @@
   const ending = document.querySelector(".return-art");
   const root = document.documentElement;
   const lab = document.querySelector("#parameters");
+  const contrast = matchMedia("(forced-colors: active)");
   if (navigator.connection?.saveData) return;
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return;
-  const vertex = `#version 300 es
+  // Touch screens start on the printed frame. Native scrolling and taps
+  // wake the renderer without intercepting gestures or delaying first paint.
+  if (!lab && matchMedia("(pointer: coarse)").matches) {
+    const wake = () => {
+      removeEventListener("pointerdown", wake);
+      removeEventListener("scroll", wake);
+      requestAnimationFrame(start);
+    };
+    addEventListener("pointerdown", wake, { passive: true });
+    addEventListener("scroll", wake, { passive: true });
+  } else start();
+
+  function start() {
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
+    if (!gl) return;
+    const vertex = `#version 300 es
     precision highp float;
     uniform vec3 view;
     uniform vec3 touch;
@@ -50,7 +64,7 @@
       normal=normalize(cross(U,V));
       gl_Position=vec4(point.xy*.535,point.z*-.4,1.);
     }`;
-  const fragment = `#version 300 es
+    const fragment = `#version 300 es
     precision highp float;
     in vec3 normal;
     in vec3 point;
@@ -92,234 +106,266 @@
       color=vec4(vec3(.0392+.94*value),1.);
     }`;
 
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.warn(gl.getShaderInfoLog(shader));
+    const indices = [];
+    for (let j = 0; j < 144; j++) {
+      for (let i = 0; i <= 320; i++) indices.push(j * 321 + i, (j + 1) * 321 + i);
+      indices.push(65535);
+    }
+    let program, buffer, view, touch, phase, wire, warp, grain;
+    function initialize() {
+      program = gl.createProgram();
+      for (const [type, source] of [
+        [gl.VERTEX_SHADER, vertex],
+        [gl.FRAGMENT_SHADER, fragment],
+      ]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          console.warn(gl.getShaderInfoLog(shader));
+          gl.deleteShader(shader);
+          gl.deleteProgram(program);
+          return;
+        }
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        gl.deleteProgram(program);
+        return false;
+      }
+      gl.useProgram(program);
+      gl.enable(gl.DEPTH_TEST);
+      gl.clearColor(10 / 255, 10 / 255, 10 / 255, 1);
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+      view = gl.getUniformLocation(program, "view");
+      touch = gl.getUniformLocation(program, "touch");
+      phase = gl.getUniformLocation(program, "phase");
+      wire = gl.getUniformLocation(program, "wire");
+      warp = gl.getUniformLocation(program, "warp");
+      grain = gl.getUniformLocation(program, "grainAmount");
+      gl.uniform1f(warp, 1);
+      gl.uniform1f(grain, 0.5);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      return true;
+    }
+    let ready = initialize();
+    if (!ready) return;
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      ready = false;
+      canvas.style.opacity = 0;
+      refresh();
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      ready = initialize();
+      refresh();
+    });
+    addEventListener("pagehide", (event) => {
+      if (event.persisted || !ready) return;
+      ready = false;
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+    });
+    let refresh;
+    function draw(x, y, t) {
+      gl.uniform1i(wire, root.hasAttribute("data-wire") ? 1 : 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform3f(view, x, y, t);
+      gl.drawElements(gl.TRIANGLE_STRIP, indices.length, gl.UNSIGNED_SHORT, 0);
+    }
+    // The explanation page takes still readings of the same shader. It never
+    // starts the animation loop, including with reduced motion enabled.
+    if (lab) {
+      const inputs = [...lab.querySelectorAll("input")];
+      function sample() {
+        if (!ready) return;
+        const side = Math.min(1600, Math.round(canvas.clientWidth * devicePixelRatio));
+        if (canvas.width !== side) {
+          canvas.width = canvas.height = side;
+          gl.viewport(0, 0, side, side);
+        }
+        for (const input of inputs) {
+          input.nextElementSibling.value = input.value + "%";
+          input.setAttribute("aria-valuetext", input.value + "%");
+        }
+        gl.uniform1f(warp, lab.elements.warp.valueAsNumber / 100);
+        gl.uniform1f(grain, lab.elements.grain.valueAsNumber / 100);
+        draw(0.6, -0.72, 1.3);
+        canvas.style.opacity = 1;
+      }
+      refresh = () => {
+        lab.hidden = !ready;
+        document.querySelector("#fallback").hidden = !!ready;
+        sample();
+      };
+      lab.addEventListener("input", sample);
+      lab.addEventListener("reset", () => requestAnimationFrame(sample));
+      document.addEventListener("surfacechange", sample);
+      new ResizeObserver(sample).observe(canvas);
+      refresh();
       return;
     }
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-  gl.useProgram(program);
-  gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(10 / 255, 10 / 255, 10 / 255, 1);
-  const indices = [];
-  for (let j = 0; j < 144; j++) {
-    for (let i = 0; i <= 320; i++) indices.push(j * 321 + i, (j + 1) * 321 + i);
-    indices.push(65535);
-  }
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-  const view = gl.getUniformLocation(program, "view");
-  const touch = gl.getUniformLocation(program, "touch");
-  const phase = gl.getUniformLocation(program, "phase");
-  const wire = gl.getUniformLocation(program, "wire");
-  const warp = gl.getUniformLocation(program, "warp");
-  const grain = gl.getUniformLocation(program, "grainAmount");
-  gl.uniform1f(warp, 1);
-  gl.uniform1f(grain, 0.5);
-  function draw(x, y, t) {
-    gl.uniform1i(wire, root.hasAttribute("data-wire") ? 1 : 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform3f(view, x, y, t);
-    gl.drawElements(gl.TRIANGLE_STRIP, indices.length, gl.UNSIGNED_SHORT, 0);
-  }
-  // The explanation page takes still readings of the same shader. It never
-  // starts the animation loop, including with reduced motion enabled.
-  if (lab) {
-    const inputs = [...lab.querySelectorAll("input")];
-    function sample() {
-      const side = Math.min(1600, Math.round(canvas.clientWidth * devicePixelRatio));
+    let x = 0,
+      y = 0,
+      scroll = 0,
+      px = 0,
+      py = 0,
+      strength = 0,
+      clock = 0;
+    let targetX = 0,
+      targetY = 0,
+      targetScroll = 0,
+      pointerX = 0,
+      pointerY = 0,
+      inside = false;
+    let frame = 0,
+      last = 0,
+      active = null,
+      resolution = 1,
+      slowFrames = 0,
+      fastFrames = 0,
+      dirty = true;
+    const paused = () => motion.matches || root.hasAttribute("data-paused");
+    const running = () => ready && active && !paused() && !document.hidden && !contrast.matches;
+    function sync() {
+      if (motion.matches || !ready || contrast.matches) canvas.style.opacity = 0;
+      if (!running() && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      last = 0;
+      request();
+    }
+    function resize() {
+      if (!running()) return;
+      dirty = false;
+      const side = Math.floor(
+        Math.min(1860, canvas.clientWidth * Math.min(devicePixelRatio, 1.6)) * resolution,
+      );
       if (canvas.width !== side) {
         canvas.width = canvas.height = side;
         gl.viewport(0, 0, side, side);
       }
-      for (const input of inputs) input.nextElementSibling.value = input.value + "%";
-      gl.uniform1f(warp, lab.elements.warp.valueAsNumber / 100);
-      gl.uniform1f(grain, lab.elements.grain.valueAsNumber / 100);
-      draw(0.6, -0.72, 1.3);
-      canvas.style.opacity = 1;
     }
-    lab.hidden = false;
-    document.querySelector("#fallback").hidden = true;
-    lab.addEventListener("input", sample);
-    lab.addEventListener("reset", () => requestAnimationFrame(sample));
-    document.addEventListener("surfacechange", sample);
-    new ResizeObserver(sample).observe(canvas);
-    canvas.addEventListener("webglcontextlost", () => {
-      canvas.style.opacity = 0;
-      lab.hidden = true;
-      document.querySelector("#fallback").hidden = false;
-    });
-    sample();
-    return;
-  }
-  let x = 0,
-    y = 0,
-    scroll = 0,
-    px = 0,
-    py = 0,
-    strength = 0,
-    clock = 0;
-  let targetX = 0,
-    targetY = 0,
-    targetScroll = 0,
-    pointerX = 0,
-    pointerY = 0,
-    inside = false;
-  let frame = 0,
-    last = 0,
-    active = null,
-    resolution = 1,
-    slowFrames = 0,
-    dirty = true;
-  const paused = () => motion.matches || root.hasAttribute("data-paused");
-  const running = () => active && !paused() && !document.hidden && !gl.isContextLost();
-  const controls = document.querySelectorAll(".motion-switch");
-  function sync() {
-    for (const button of controls) {
-      button.hidden = motion.matches || gl.isContextLost();
-      button.title = paused() ? "Resume motion" : "Pause motion";
-      button.setAttribute("aria-label", button.title);
+    function request() {
+      if (!frame && running()) frame = requestAnimationFrame(render);
     }
-    if (motion.matches || gl.isContextLost()) canvas.style.opacity = 0;
-    last = 0;
-    request();
-  }
-  for (const button of controls)
-    button.addEventListener("click", () => {
-      const value = root.toggleAttribute("data-paused");
-      try {
-        localStorage.setItem("sk-pause", value ? "1" : "0");
-      } catch {}
-      sync();
-    });
-  function resize() {
-    if (!running()) return;
-    dirty = false;
-    const side = Math.floor(
-      Math.min(1860, canvas.clientWidth * Math.min(devicePixelRatio, 1.6)) * resolution,
-    );
-    if (canvas.width !== side) {
-      canvas.width = canvas.height = side;
-      gl.viewport(0, 0, side, side);
-    }
-  }
-  function request() {
-    if (!frame && running()) frame = requestAnimationFrame(render);
-  }
-  function render(now) {
-    frame = 0;
-    if (!running()) return;
-    const delta = last ? now - last : 16;
-    const moving =
-      Math.abs(targetX - x) +
-        Math.abs(targetY - y) +
-        Math.abs(targetScroll - scroll) +
-        Math.abs(strength - Number(inside)) >
-      0.002;
-    if (last && !moving && delta < 40) {
-      request();
-      return;
-    }
-    slowFrames = delta > (moving ? 40 : 72) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (slowFrames >= 5 && resolution > 0.61) {
-      resolution -= 0.1;
-      slowFrames = 0;
-      dirty = true;
-    }
-    if (dirty) resize();
-    last = now;
-    const dt = Math.min(delta, 100);
-    clock += dt * 0.000215;
-    const ease = 1 - Math.exp(-dt / 175);
-    x += (targetX - x) * ease;
-    y += (targetY - y) * ease;
-    scroll += (targetScroll - scroll) * ease;
-    px += (pointerX - px) * ease;
-    py += (pointerY - py) * ease;
-    strength += (Number(inside) - strength) * ease;
-    gl.uniform3f(touch, px, py, strength * (1 + Math.min(0.6, Math.hypot(px - pointerX, py - pointerY))));
-    gl.uniform1f(phase, clock);
-    const drift = Math.sin(clock * 0.78);
-    draw(
-      0.6 + x - scroll * 0.58 + 0.085 * drift,
-      -0.72 + y + scroll * 0.8 + 0.06 * Math.sin(clock),
-      1.3 + scroll * 1.15 + x * 0.32 + 0.15 * drift,
-    );
-    canvas.style.opacity = 1;
-    request();
-  }
-  function trackScroll() {
-    if (!active) return;
-    targetScroll =
-      active === home
-        ? Math.min(1, Math.max(0, scrollY / cover.offsetHeight))
-        : Math.max(0, ending.getBoundingClientRect().top / innerHeight) * 0.26;
-    request();
-  }
-  function reset() {
-    inside = false;
-    targetX = targetY = 0;
-  }
-  for (const section of [cover, ending.parentElement]) {
-    section.addEventListener("pointermove", (e) => {
-      if (!running() || e.pointerType === "touch") return;
-      const r = canvas.getBoundingClientRect();
-      const sign = active === home ? 1 : -1;
-      inside = true;
-      pointerX = (sign * ((e.clientX - r.left) / r.width - 0.5) * 2) / 0.535;
-      pointerY = ((0.5 - (e.clientY - r.top) / r.height) * 2) / 0.535;
-      targetX = sign * (e.clientX / innerWidth - 0.5) * 0.55;
-      targetY = (e.clientY / innerHeight - 0.5) * 0.45;
-    });
-    section.addEventListener("pointerleave", reset);
-  }
-  addEventListener("scroll", trackScroll, { passive: true });
-  document.addEventListener("visibilitychange", sync);
-  document.addEventListener("surfacechange", () => {
-    if (!running()) canvas.style.opacity = 0;
-    else {
-      last = 0;
-      request();
-    }
-  });
-  motion.addEventListener("change", sync);
-  canvas.addEventListener("webglcontextlost", sync);
-  const visible = new Set();
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting && entry.intersectionRatio > 0) visible.add(entry.target);
-        else visible.delete(entry.target);
+    function render(now) {
+      frame = 0;
+      if (!running()) return;
+      const delta = last ? now - last : 16;
+      const moving =
+        Math.abs(targetX - x) +
+          Math.abs(targetY - y) +
+          Math.abs(targetScroll - scroll) +
+          Math.abs(strength - Number(inside)) >
+        0.002;
+      if (last && !moving && delta < 40) {
+        request();
+        return;
       }
-      active = visible.has(cover) ? home : visible.has(ending) ? ending : null;
-      reset();
-      if (active && canvas.parentElement !== active) {
-        canvas.style.opacity = 0;
-        active.append(canvas);
-        x = y = strength = 0;
+      slowFrames = delta > (moving ? 40 : 72) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      fastFrames = delta < (moving ? 22 : 55) ? fastFrames + 1 : 0;
+      if ((slowFrames >= 5 && resolution > 0.61) || (fastFrames >= 150 && resolution < 1)) {
+        resolution = Math.max(0.6, Math.min(1, resolution + (slowFrames >= 5 ? -0.1 : 0.05)));
+        slowFrames = fastFrames = 0;
         dirty = true;
       }
-      trackScroll();
-      scroll = targetScroll;
-      sync();
-    },
-    { rootMargin: "-1px 0px", threshold: 0.001 },
-  );
-  new ResizeObserver(() => {
-    dirty = true;
-  }).observe(canvas);
-  observer.observe(cover);
-  observer.observe(ending);
-  sync();
+      if (dirty) resize();
+      last = now;
+      const dt = Math.min(delta, 100);
+      clock += dt * 0.000215;
+      const ease = 1 - Math.exp(-dt / 175);
+      x += (targetX - x) * ease;
+      y += (targetY - y) * ease;
+      scroll += (targetScroll - scroll) * ease;
+      px += (pointerX - px) * ease;
+      py += (pointerY - py) * ease;
+      strength += (Number(inside) - strength) * ease;
+      gl.uniform3f(touch, px, py, strength * (1 + Math.min(0.6, Math.hypot(px - pointerX, py - pointerY))));
+      gl.uniform1f(phase, clock);
+      const drift = Math.sin(clock * 0.78);
+      draw(
+        0.6 + x - scroll * 0.58 + 0.085 * drift,
+        -0.72 + y + scroll * 0.8 + 0.06 * Math.sin(clock),
+        1.3 + scroll * 1.15 + x * 0.32 + 0.15 * drift,
+      );
+      canvas.style.opacity = 1;
+      request();
+    }
+    function trackScroll() {
+      if (!active) return;
+      targetScroll =
+        active === home
+          ? Math.min(1, Math.max(0, scrollY / cover.offsetHeight))
+          : Math.max(0, ending.getBoundingClientRect().top / innerHeight) * 0.26;
+      request();
+    }
+    function reset() {
+      inside = false;
+      targetX = targetY = 0;
+    }
+    for (const section of [cover, ending.parentElement]) {
+      function point(e) {
+        if (!running() || !e.isPrimary) return;
+        const r = canvas.getBoundingClientRect();
+        const sign = active === home ? 1 : -1;
+        inside = true;
+        pointerX = (sign * ((e.clientX - r.left) / r.width - 0.5) * 2) / 0.535;
+        pointerY = ((0.5 - (e.clientY - r.top) / r.height) * 2) / 0.535;
+        targetX = sign * (e.clientX / innerWidth - 0.5) * 0.55;
+        targetY = (e.clientY / innerHeight - 0.5) * 0.45;
+      }
+      section.addEventListener("pointermove", point, { passive: true });
+      section.addEventListener("pointerdown", point, { passive: true });
+      section.addEventListener("pointercancel", reset);
+      section.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "touch") reset();
+      });
+      section.addEventListener("pointerleave", reset);
+    }
+    addEventListener("scroll", trackScroll, { passive: true });
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("surfacechange", () => {
+      if (!running()) canvas.style.opacity = 0;
+      else {
+        last = 0;
+        request();
+      }
+    });
+    contrast.addEventListener("change", sync);
+    document.addEventListener("motionchange", sync);
+    refresh = sync;
+    const visible = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio > 0) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        active = visible.has(cover) ? home : visible.has(ending) ? ending : null;
+        reset();
+        if (active && canvas.parentElement !== active) {
+          canvas.style.opacity = 0;
+          active.append(canvas);
+          x = y = strength = 0;
+          dirty = true;
+        }
+        trackScroll();
+        scroll = targetScroll;
+        sync();
+      },
+      { rootMargin: "-1px 0px", threshold: 0.001 },
+    );
+    new ResizeObserver(() => {
+      dirty = true;
+    }).observe(canvas);
+    observer.observe(cover);
+    observer.observe(ending);
+    sync();
+  }
 })();

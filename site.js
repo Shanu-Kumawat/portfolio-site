@@ -2,6 +2,7 @@
   "use strict";
 
   var root = document.documentElement;
+  root.classList.add("js");
   var metaTheme = document.querySelector('meta[name="theme-color"]');
   var themeToggle = document.getElementById("theme-toggle");
   var srStatus = document.getElementById("sr-status");
@@ -51,6 +52,26 @@
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const quiet = () => reduced.matches || root.hasAttribute("data-paused");
+  const controls = document.querySelectorAll(".motion-switch");
+  function syncMotion() {
+    for (const button of controls) {
+      button.hidden = reduced.matches;
+      button.title = quiet() ? "Resume motion" : "Pause motion";
+      button.setAttribute("aria-label", button.title);
+    }
+    document.dispatchEvent(new Event("motionchange"));
+  }
+  for (const button of controls) {
+    button.addEventListener("click", () => {
+      const value = root.toggleAttribute("data-paused");
+      try {
+        localStorage.setItem("sk-pause", value ? "1" : "0");
+      } catch {}
+      syncMotion();
+    });
+  }
+  reduced.addEventListener("change", syncMotion);
+  syncMotion();
   let transition;
   function toggleTheme() {
     const switchTheme = () => setTheme(getTheme() === "dark" ? "light" : "dark", true);
@@ -129,19 +150,23 @@
       } catch {}
     });
   }
-  addEventListener("pageshow", () => {
+  function restorePreferences() {
     try {
       keys = localStorage.getItem("sk-keys") !== "off";
     } catch {}
     if (shortcuts) shortcuts.checked = keys;
     try {
+      root.toggleAttribute("data-paused", localStorage.getItem("sk-pause") === "1");
+      syncMotion();
       const saved = localStorage.getItem("sk-theme");
       if (saved === "light" || saved === "dark") {
         root.dataset.theme = saved;
         syncThemeUI(saved);
       }
     } catch {}
-  });
+  }
+  addEventListener("pageshow", restorePreferences);
+  addEventListener("storage", restorePreferences);
   if (!copyEmailBtn) return;
   document.getElementById("print").addEventListener("click", () => window.print());
 
@@ -162,9 +187,11 @@
       document.body.appendChild(ta);
       ta.select();
       ok = document.execCommand("copy");
-      document.body.removeChild(ta);
     } catch (e) {
       ok = false;
+    } finally {
+      ta?.remove();
+      copyEmailBtn.focus({ preventScroll: true });
     }
     return ok;
   }
@@ -248,6 +275,7 @@
   }
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
+  addEventListener("pageshow", schedule);
   document.fonts.ready.then(schedule);
   document.querySelectorAll(".log-row").forEach((row) => {
     row.addEventListener("pointerenter", (e) => {
