@@ -1,0 +1,52 @@
+---
+import Publication from "../../layouts/Publication.astro";
+import { projects } from "../../data/projects.mjs";
+import { studies } from "../../data/studies.mjs";
+
+export function getStaticPaths() {
+  const ids = Object.keys(studies);
+  return ids.map((id, i) => ({
+    params: { id },
+    props: { next: ids[(i + 1) % ids.length] },
+  }));
+}
+const { id } = Astro.params;
+const { next } = Astro.props;
+const project = projects[id];
+const study = studies[id];
+const remaining = Object.keys(project.sources).filter(key => !study.sections.some(s => s.source === key));
+---
+<Publication heading={project.title} intro={study.intro} back={`/#${id}`}>
+  <div class="passage opening">
+    <div class="tags">{project.role}<br />{project.tags}</div>
+    <div><h2>{study.title}</h2><p>{study.intro}</p></div>
+  </div>
+  {study.sections.map(({ title, text, example, source }) => {
+    const [label, url] = project.sources[source];
+    return (
+      <section class="passage">
+        <h2>{title}</h2>
+        <div>
+          {text.map(paragraph => <p>{paragraph}</p>)}
+          {example && (
+            <figure>
+              <figcaption>{example.caption}</figcaption>
+              <dl>
+                {example.rows.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+              </dl>
+            </figure>
+          )}
+          <a class="citation" href={url}>{label} ↗</a>
+        </div>
+      </section>
+    );
+  })}
+  {remaining.map(key => {
+    const [label, url] = project.sources[key];
+    return <a class="citation" href={url}>{label} ↗</a>;
+  })}
+  <div class="passage onward">
+    <a class="citation" href={`/#${id}`}>← Selected work</a>
+    <a href={`/work/${next}/`}>Next: {projects[next].title} →</a>
+  </div>
+</Publication>

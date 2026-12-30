@@ -3,7 +3,7 @@ module.exports = defineConfig({
   testDir: "tests",
   workers: 2,
   webServer: {
-    command: "python3 -m http.server 4173 --bind 127.0.0.1 --directory _site",
+    command: "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
     port: 4173,
     stderr: "ignore",
   },

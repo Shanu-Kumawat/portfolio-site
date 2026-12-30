@@ -1,0 +1,49 @@
+---
+name: Shanu Kumawat
+description: Computational brutalism, printed typography and a single folded surface.
+colors:
+  background: "#0a0a0a"
+  primary: "#f5f2e9"
+  body: "#c2c0b9"
+  muted: "#a6a59e"
+  rule: "#33332f"
+  light-background: "#f5f5f5"
+  light-primary: "#131311"
+typography:
+  display:
+    fontFamily: Anton
+    fontWeight: 400
+    letterSpacing: "-0.025em"
+  body:
+    fontFamily: Inter
+    fontSize: 16px
+    lineHeight: 1.65
+  metadata:
+    fontFamily: JetBrains Mono
+    fontSize: 12px
+    lineHeight: 1.5
+---
+
+## Overview
+
+The cover pairs a dense nameplate with a folded, dithered ring. Preserve its cropping, negative space and change from one line to two in portrait. Reuse the same surface for the contact area. The colophon can explain it. Editorial pages give that space to evidence.
+
+## Colors
+
+Use the `style.css` custom properties for both themes. Use `--fg` for headings and actions, `--fg-body` for prose, `--fg-muted` for labels and `--line` for one-pixel separators. Keep native focus and forced-color visibility. Retain meaningful colors in real application screenshots.
+
+## Typography
+
+Reserve uppercase Anton for large titles and major section headings. Use sentence case Inter for descriptions and reading, JetBrains Mono for short labels, dates, code and navigation. Wrap long identifiers. Keep body lines around 64 characters.
+
+## Layout
+
+Use the existing container (1500px maximum) and `--edge` gutter. The work spread pairs a 31% left column with a 7% gap. On narrow screens put the left column first in document order. Avoid sticky elements in short viewports. Preserve native anchor navigation.
+
+## Components
+
+Project rows have a heading, one short description, technology labels and evidence links. Internal reading links use → and external evidence uses ↗. Status text has no link affordance. Case studies use ruled sections, worked examples, source links and a clear return to the originating row.
+
+## Do's and Don'ts
+
+Keep controls keyboard accessible, links distinguishable and reading pages usable without JavaScript. Respect reduced motion and pause. Reserve the opening choreography for the homepage. Avoid extra sculptures, gradient decoration, card grids, scroll interception and decorative badges. Check both themes, 320px reflow, landscape and print before changing typography.

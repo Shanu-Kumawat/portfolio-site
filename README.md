@@ -1,38 +1,50 @@
 # Shanu Kumawat’s portfolio
 
-[shanukumawat.com](https://shanukumawat.com/) is a static site. HTML contains the project evidence, engineering log and contact information. CSS supplies the layout, themes, print résumé and still artwork. JavaScript progressively enhances that content. The browser loads no third-party runtime, fonts or analytics from the repository.
+[shanukumawat.com](https://shanukumawat.com/) is a static Astro site. Astro generates HTML at build time. The client uses native navigation, local fonts and plain JavaScript; the portfolio, evidence links and contact address are readable with scripting disabled.
 
-## Preview and test
+## Local development
 
-Use Node 22, npm and Python 3. On Linux, Playwright’s `--with-deps` option needs a supported distribution and permission to install browser libraries.
+Use Node 24, npm and Python 3. Run commands from the repository root.
 
 ```sh
 npm ci
-npx playwright install --with-deps --only-shell chromium firefox webkit
-npm test
-python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
+npm run dev
 ```
 
-Open `http://127.0.0.1:8000/`. `npm run stage` recreates `_site/` from the allowlist in `scripts/stage.mjs`. Rerun it after editing sources. The staging check catches missing local HTML and CSS references and broken fragment links. Add new public files to the allowlist and indexable pages to `sitemap.xml`. Keep the canonical URLs, social previews, sitemap, robots and CNAME consistent.
+`npm run build` (also `npm run stage`) produces and checks `dist/`. `npm run preview` builds once and serves that directory at <http://127.0.0.1:4174/>. Use this for release review. Astro’s development server has different routing and script behavior. Rebuild after editing.
 
-Playwright serves the staged site on port 4173. Chromium, Firefox and WebKit exercise layout, keyboard navigation, history, preferences and fallbacks. Chromium also runs axe, screenshot comparisons and WebGL recovery tests. The Linux screenshots capture the still hero in desktop dark and mobile light mode. Inspect `test-results/` before intentionally updating them:
+## What goes where
+
+- `src/pages/index.astro` owns the cover, project list, log and contact. `src/components/` renders rows and applies saved theme and pause preferences before styles load.
+- `src/data/projects.mjs` holds public project information, HTTPS evidence and dated log entries. Check authorship and merge dates before revising the log. Use stable commit links for implementation claims.
+- `src/data/studies.mjs` holds the case studies. Each key must match a project. Each section names a source on that project. `src/pages/work/[id].astro` builds the routes and the next-study links in record order. `src/layouts/Publication.astro` provides the reading layout.
+- `src/pages/sitemap.xml.js` lists the homepage, colophon and studies. `src/pages/404.astro` uses root-relative assets to support missing nested paths. `public/about.html` preserves the technical workbench at its legacy address.
+- `public/` is copied verbatim. It contains styles, scripts, fonts and licenses, static artwork, crawler directives and the Pages domain. Keep the reviewed file inventory in `scripts/validate.mjs` current when adding assets or pages.
+- `DESIGN.md` documents the composition and typography. `public/print.css` prints a condensed project portfolio.
+
+### Artwork
+
+`public/surface.js` draws a folded ring as a WebGL 2 triangle strip. The cover and contact area share one canvas, with drawing suspended between them. Slow frames reduce resolution and stable frames allow it to recover. Touch screens wake the renderer on interaction. Reduced motion stops automatic drawing. The workbench renders on demand. Data saver and missing WebGL use static artwork.
+
+`G` switches between ink and wireframe on artwork pages. `I` changes theme. Disable letter shortcuts on [About this site](https://shanukumawat.com/about.html). Preferences use local storage when available.
+
+## Quality checks
+
+On a supported Linux distribution, Playwright can install browser libraries with `--with-deps` (requires appropriate permissions).
 
 ```sh
-npm run stage
-npx playwright test tests/site.spec.js --project=chromium --update-snapshots
-git diff --stat
+npx playwright install --with-deps --only-shell chromium firefox webkit
+npm test
 ```
 
-For release checks, follow outbound evidence links manually, open a missing path on Pages, print to A4 and Letter, and check keyboard focus, screen-reader announcements and touch scrolling on physical devices. Run mobile Lighthouse against the local preview with other tests stopped. Browser emulation and software rendering cannot measure real GPU throughput or field interaction latency.
+The build checks the public file inventory, evidence references, log order, local links, anchors, sitemap, contact markup and draft markers. Playwright serves `dist/` on loopback port 4173. The browser suite covers layout, navigation, preferences, script-free access and fallbacks. Chromium also checks axe, cover snapshots and software WebGL. For intentional screenshot changes, inspect the failure images in `test-results/` before running `npx playwright test tests/site.spec.js --project=chromium --update-snapshots` on Linux.
 
-## Artwork and controls
+Before a release, compare full-page renders in dark and light at 320, 390, 844 landscape, 1024 and 1440 CSS pixels. Review live motion separately. Check focus order, direct links, external evidence, print to A4 and Letter, text extraction, nested 404s, and three comparable mobile Lighthouse runs. Software rendering and lab timing cannot establish physical GPU performance or field interaction latency.
 
-- `surface.js` samples a folded ring with a WebGL 2 triangle strip. The hero and contact area share one canvas. An intersection observer suspends drawing between them. Sustained slow frames reduce the drawing buffer; stable frames gradually restore it.
-- Touch screens begin with a still and activate WebGL on interaction. Data saver and missing WebGL use CSS images. Reduced motion stops automatic drawing. The About page renders individual samples on demand.
-- `G` switches between ink and wireframe. `I` changes theme. Disable letter shortcuts on [About this site](https://shanukumawat.com/about.html). Theme, motion and shortcut choices use local storage when available.
-- `fold.webp` and `fold-small.webp` are the large and mobile stills. `wire.webp` is the static grid. `cover.jpg` is the 1200 × 630 social preview. Keep these aligned with the shader if its geometry changes.
-- `base.css` contains focus and log styles, `style.css` the main layout and motion, `pages.css` the About and error pages, and `print.css` the résumé. Font licenses ship alongside their WOFF2 files.
+## Privacy, release and rollback
 
-## Publishing
+Keep research, draft text, raw captures and editorial feedback outside the repository. Files tracked in Git can become public even if the build excludes them. Transfer reviewed public material only. Inspect **every outgoing commit**, including deleted files, as well as the build artifact. Never merge a branch containing private records into a release or push all branches.
 
-Pull requests run checks. On `main`, GitHub Actions uploads the tested `_site/` directory and deploys that artifact through GitHub Pages. The 404 page uses root-relative assets so nested missing paths work. To roll back, revert the release changes on `main` and let the same checks and deployment run. Verify the HTTPS redirect and live HTML after any CDN cache expires.
+CI checks pull requests and pushes to `main`. Publishing requires an explicitly approved manual workflow dispatch on `main` with `publish` checked. The artifact is the tested `dist/` directory. Never dispatch the workflow to test a build. Confirm the commit and review the workflow on the remote before release.
+
+To roll back locally, use a separate worktree at the last approved revision, install its locked dependencies and follow that revision’s build instructions. The pre-migration public revision `6b0d84b` uses `npm run stage` and `_site/`. To restore an earlier release, review the changes and keep the manual deployment gate intact. Obtain approval before pushing or publishing. Verify HTTPS, HTML, canonical paths and assets after CDN caches refresh.

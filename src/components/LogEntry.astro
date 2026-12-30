@@ -1,0 +1,13 @@
+---
+import { projects } from "../data/projects.mjs";
+const [date, type, id, key, description] = Astro.props.entry;
+const [, url] = projects[id].sources[key];
+---
+<a class="log-row" href={url} target="_blank" rel="noopener noreferrer">
+  <span class="log-meta-wrap">
+    <time class="log-date" datetime={date}>{date.replace("-", ".")}</time>
+    <span class="log-tag">[{type.toUpperCase()}]</span>
+  </span>
+  <span class="log-desc">{description}</span>
+  <span class="log-arrow" aria-hidden="true">↗</span>
+</a>

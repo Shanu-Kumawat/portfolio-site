@@ -123,7 +123,7 @@
     if (e.key === "i" || e.key === "I") {
       toggleTheme();
     }
-    if (e.key.toLowerCase() === "g") {
+    if (e.key.toLowerCase() === "g" && document.getElementById("surface")) {
       toggleGrid();
     }
   });

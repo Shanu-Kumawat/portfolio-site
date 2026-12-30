@@ -353,6 +353,13 @@ article p {
 .work-links {
   margin-top: 10px;
 }
+.work-list article {
+  scroll-margin-top: 32px;
+}
+.work-links .study-link {
+  font-weight: 700;
+  text-decoration-color: currentColor;
+}
 .work-links a,
 #copy-email-btn {
   padding: 12px 0;

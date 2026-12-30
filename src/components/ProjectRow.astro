@@ -1,0 +1,21 @@
+---
+import { projects } from "../data/projects.mjs";
+import { studies } from "../data/studies.mjs";
+
+const { id } = Astro.props;
+const project = projects[id];
+const keys = project.home ?? Object.keys(project.sources);
+---
+<article id={id}>
+  <h3>{project.title}</h3>
+  <p>{project.summary.split(/(@Native)/).map(part => part === "@Native" ? <code>{part}</code> : part)}</p>
+  <div class="tags">{project.tags}</div>
+  <div class="work-links">
+    {project.status}
+    {studies[id] && <a class="proof-link study-link" href={`/work/${id}/`}>Case study →</a>}
+    {keys.map(key => {
+      const [label, url] = project.sources[key];
+      return <a class="proof-link" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>;
+    })}
+  </div>
+</article>

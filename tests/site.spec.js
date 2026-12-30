@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const { studies } = require("../src/data/studies.mjs");
 
 test.beforeEach(({ page }) => {
   page.on("pageerror", (error) => {
@@ -7,7 +8,7 @@ test.beforeEach(({ page }) => {
   page.on("response", (response) => expect(response.status(), response.url()).toBeLessThan(400));
 });
 
-for (const path of ["/", "/about.html", "/404.html"]) {
+for (const path of ["/", "/about.html", "/404.html", ...Object.keys(studies).map((id) => `/work/${id}/`)]) {
   test(`layout and accessibility ${path}`, async ({ page, browserName }) => {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);

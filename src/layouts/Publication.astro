@@ -1,0 +1,42 @@
+---
+import ThemeInit from "../components/ThemeInit.astro";
+const { heading, intro, back } = Astro.props;
+const title = `${heading} — Shanu Kumawat`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>{title}</title>
+    <meta name="description" content={intro} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={intro} />
+    <meta property="og:image" content={new URL("/cover.jpg", Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" />
+    <ThemeInit />
+    <link rel="stylesheet" href="/base.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <link rel="stylesheet" href="/publication.css" />
+    <script is:inline defer src="/site.js"></script>
+  </head>
+  <body class="notes publication">
+    <a class="skip-link" href="#reading">Skip to content</a>
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
+    <header>
+      <a href={back}>← Portfolio</a>
+      <button id="theme-toggle" aria-label="Light theme" aria-pressed="false">◐</button>
+    </header>
+    <main class="container" id="reading">
+      <h1>{heading}</h1>
+      <slot />
+    </main>
+  </body>
+</html>

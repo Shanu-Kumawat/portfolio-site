@@ -125,3 +125,6 @@ article h3 {
 .work-links a {
   margin-left: 9pt;
 }
+.work-links .study-link {
+  display: none;
+}
