@@ -44,7 +44,7 @@
 .profile-links a,
 .contacts a,
 .personal-intro a,
-.passage a,
+.passage a:not(.log-row, .citation),
 .entry a {
   text-decoration: underline;
   text-decoration-thickness: 1px;

@@ -176,7 +176,7 @@ export const log = [
     "Quickshell Overview: merged logicalavi09’s live configuration reloads (#56)",
   ],
   [
-    "2026-11",
+    "2026-11-20",
     "Merged",
     "dart-sdk",
     "switch",

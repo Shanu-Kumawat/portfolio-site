@@ -44,6 +44,10 @@ Use the existing container (1500px maximum) and `--edge` gutter. The work spread
 
 Project rows have a heading, one short description, technology labels and evidence links. Internal reading links use → and external evidence uses ↗. Status text has no link affordance. Case studies use ruled sections, worked examples, source links and a clear return to the originating row.
 
+Writing uses the same ruled grid. Anton sets the title and section headings. The left column holds the byline, dates and native section links; the right carries the argument in Inter at a measure of roughly 65 characters. On small screens the outline precedes the text. JetBrains Mono keeps code distinct, with grayscale syntax highlighting and wrapped lines. Print removes the outline and filters so code remains selectable. The 1200 × 630 social image uses the article title and site signature.
+
+The log groups events by month. The left column leads to project context; individual rows lead directly to evidence. Date precision reflects the source. Keep the homepage selection short and preserve its `#log` anchor.
+
 Use one native anchor for the project title and reading action. Set the action in sentence-case Inter; keep source links in smaller monospaced type. Allow the action to move to its own line. Preserve the same keyboard stop at every width.
 
 Lead with four featured projects, then tighten spacing for smaller projects. Use the publication grid for reading, with full-width figures when scale matters. Preserve color inside application captures. Label diagrams as illustrations, keep explanations in text and prefer native controls for comparing states. The contribution index uses dated anchor links, so individual changes can be cited directly.

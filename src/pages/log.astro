@@ -1,0 +1,28 @@
+---
+import Publication from "../layouts/Publication.astro";
+import LogEntry from "../components/LogEntry.astro";
+import { log, projects, studyPath } from "../data/projects.mjs";
+import { readingOrder } from "../data/studies.mjs";
+import { articles } from "../lib/writing.js";
+import { articlePath } from "../data/releases.mjs";
+const entries = await articles();
+const months = [...new Set(log.map(([date]) => date.slice(0, 7)))];
+---
+<Publication heading="Engineering log" intro="Selected releases, reports, contributions and maintenance work, linked to their original records.">
+  <h1>Engineering log</h1>
+  {months.map(month => {
+    const rows = log.filter(([date]) => date.startsWith(month));
+    const ids = [...new Set(rows.map(row => row[2]))].filter(id => readingOrder.includes(id));
+    return <section class="passage ledger">
+      <div>
+        <h2><time datetime={month}>{new Date(month).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" })}</time></h2>
+        <div class="sources">
+          {ids.map(id => <a class="citation" href={studyPath(id)}>{projects[id].title} →</a>)}
+          {entries.filter(({ data }) => ids.includes(data.project) && data.published.startsWith(month)).map(({id, data}) =>
+            <a class="citation" href={articlePath(id)}>{data.title} →</a>)}
+        </div>
+      </div>
+      <div class="log-list">{rows.map(entry => <LogEntry entry={entry} />)}</div>
+    </section>;
+  })}
+</Publication>

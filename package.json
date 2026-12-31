@@ -6,16 +6,20 @@
   },
   "scripts": {
     "dev": "npm run build && astro dev",
-    "build": "astro build && node scripts/resume.mjs && node scripts/validate.mjs",
+    "draft": "node scripts/draft.mjs",
+    "build": "astro build && node scripts/resume.mjs && node scripts/covers.mjs && node scripts/validate.mjs",
     "stage": "npm run build",
     "preview": "npm run build && python3 -m http.server 4174 --bind 127.0.0.1 --directory dist",
-    "test": "npm run build && node scripts/check-pdf.mjs && playwright test"
+    "test": "npm run build && node scripts/check-pdf.mjs && node scripts/draft.mjs --check && playwright test"
   },
   "devDependencies": {
+    "@astrojs/rss": "4.0.19",
     "@playwright/test": "1.66.1",
     "astro": "7.4.2",
     "axe-core": "4.14.1",
+    "fast-xml-parser": "5.12.2",
     "parse5": "8.0.0",
-    "pdf-lib": "1.17.1"
+    "pdf-lib": "1.17.1",
+    "sanitize-html": "2.19.0"
   }
 }

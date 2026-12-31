@@ -3,6 +3,8 @@ import Publication from "../../layouts/Publication.astro";
 import { projects, studyPath, studySlug } from "../../data/projects.mjs";
 import { studies, readingOrder } from "../../data/studies.mjs";
 import ProjectFigure from "../../components/ProjectFigure.astro";
+import { articles } from "../../lib/writing.js";
+import { articlePath } from "../../data/releases.mjs";
 
 export function getStaticPaths() {
   return readingOrder.map((id, i) => ({
@@ -14,6 +16,7 @@ const { id, next } = Astro.props;
 const project = projects[id];
 const study = studies[id];
 const related = study.related;
+const writing = (await articles()).filter(({ data }) => data.project === id);
 ---
 <Publication projectId={id} heading={project.title} intro={study.intro} back={`/#${id}`}>
   <div class="passage opening">
@@ -53,6 +56,7 @@ const related = study.related;
       </section>
     );
   })}
+  {writing.map(entry => <a class="citation related" href={articlePath(entry.id)}>Writing: {entry.data.title} →</a>)}
   {related && <a class="citation related" href={studyPath(related)}>Related: {projects[related].title} →</a>}
   <div class="passage onward">
     <a class="citation" href={`/#${id}`}>← Selected work</a>

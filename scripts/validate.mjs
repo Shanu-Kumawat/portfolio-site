@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse } from "parse5";
+import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { releases, articlePath } from "../src/data/releases.mjs";
 import { projects, records, log, projectOrder, studyPath } from "../src/data/projects.mjs";
 import { studies, readingOrder } from "../src/data/studies.mjs";
 
@@ -9,7 +11,11 @@ const read = (file) => readFileSync(`dist/${file}`, "utf8");
 const origin = `https://${read("CNAME").trim()}`;
 assert.deepEqual([...readingOrder].sort(), Object.keys(studies).sort());
 assert.deepEqual([...projectOrder].sort(), Object.keys(projects).sort());
-const routes = ["/", "/about/", "/resume/", "/uses/", "/colophon/", ...readingOrder.map(studyPath)];
+for (const id of releases) assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+assert.deepEqual(readdirSync("src/content/writing").sort(), releases.map(id => `${id}.md`).sort(),
+  "Keep unlisted writing outside the repository");
+const routes = ["/", "/about/", "/resume/", "/uses/", "/colophon/", "/writing/", "/log/",
+  ...releases.map(articlePath), ...readingOrder.map(studyPath)];
 const filename = (path) => path.slice(1) + (path.endsWith("/") ? "index.html" : "");
 
 // Astro copies public/ verbatim. Fail closed if an unreviewed file enters the artifact.
@@ -23,6 +29,8 @@ const allowed = new Set([
   "inter-print-LICENSE.txt",
   "resume.pdf",
   "sitemap.xml",
+  "rss.xml",
+  ...releases.map(id => `writing/${id}/cover.jpg`),
   "robots.txt",
   "CNAME",
   "base.css",
@@ -57,7 +65,11 @@ for (const [id, project] of Object.entries(projects)) {
   }
 }
 for (const [i, [date, , id, key]] of log.entries()) {
-  assert(/^\d{4}-(0[1-9]|1[0-2])$/.test(date) && (!i || date <= log[i - 1][0]), `Log month: ${date}`);
+  assert(/^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(date) &&
+    new Date(date).toISOString().startsWith(date), `Log date: ${date}`);
+  const previous = log.slice(0, i).findLast(([d]) => d.length === date.length);
+  assert((!i || date.slice(0, 7) <= log[i - 1][0].slice(0, 7)) &&
+    (!previous || date <= previous[0]), `Log order: ${date}`);
   assert(records[id]?.sources[key], `Unknown evidence: ${id}/${key}`);
 }
 
@@ -93,6 +105,8 @@ function inspect(node, file) {
 }
 
 for (const file of files) {
+  if (/\.(xml|html|css|js)$/.test(file))
+    assert.doesNotMatch(read(file), /\/home\/|\/Users\/|file:\/\/|localhost:|127\.0\.0\.1:|data-review|Draft checklist/i);
   if (file.endsWith(".html")) {
     const html = read(file);
     assert.doesNotMatch(html, /\{\{|\[NEEDS |data-review|Local draft|Draft checklist|\/home\/|file:\/\//i);
@@ -112,6 +126,22 @@ for (const [file, ref] of refs) {
     assert(anchors.get(target)?.has(decodeURIComponent(url.hash.slice(1))), `Missing ${ref} in ${file}`);
 }
 const locations = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+const feed = read("rss.xml");
+assert.equal(XMLValidator.validate(feed), true);
+const items = [new XMLParser().parse(feed).rss.channel.item].flat();
+assert.deepEqual(items.map(item => item.link).sort(), releases.map(id => origin + articlePath(id)).sort());
+for (const [i, item] of items.entries()) {
+  assert.equal(item.guid, item.link);
+  assert(item.title && item.description && Number.isFinite(Date.parse(item.pubDate)));
+  assert(!i || Date.parse(items[i - 1].pubDate) >= Date.parse(item.pubDate));
+  const body = item["content:encoded"];
+  assert.match(body, /<p>/);
+  assert.doesNotMatch(body, /<(?:script|iframe|style)\b/i);
+  for (const [, url] of body.matchAll(/(?:href|src)="([^"]*)"/g)) {
+    assert.match(url, /^(https:|mailto:)/);
+    if (url.startsWith(origin + "/")) assert(files.has(filename(new URL(url).pathname)), url);
+  }
+}
 assert.deepEqual(locations.sort(), routes.map((route) => origin + route).sort());
 assert.match(
   read("index.html"),

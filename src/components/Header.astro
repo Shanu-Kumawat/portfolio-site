@@ -5,7 +5,8 @@ const links = [
   ["About", "/about/"],
   ["Résumé", "/resume/"],
   ["Uses", "/uses/"],
-  ["Engineering log", `${root}#log`],
+  ["Writing", "/writing/"],
+  ["Engineering log", "/log/"],
   ["About this site", "/colophon/"],
 ];
 ---
@@ -21,7 +22,8 @@ const links = [
       </a>
       <nav aria-label="Primary">
         <a href={root + "#work"}>Work</a>
-        <a class="desktop-link" href={root + "#log"}>Log</a>
+        <a class="desktop-link" href="/writing/" aria-current={Astro.url.pathname === "/writing/" ? "page" : undefined}>Writing</a>
+        <a class="desktop-link" href="/log/" aria-current={Astro.url.pathname === "/log/" ? "page" : undefined}>Log</a>
         <a class="desktop-link" href="/about/" aria-current={Astro.url.pathname === "/about/" ? "page" : undefined}>About</a>
         <a href={root + "#contact"}>Contact</a>
         <details class="menu">

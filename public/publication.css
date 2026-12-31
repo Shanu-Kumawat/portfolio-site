@@ -1,6 +1,78 @@
 .publication {
   overflow-wrap: anywhere;
 }
+.ledger .log-list {
+  container-type: inline-size;
+}
+@container (max-width: 600px) {
+  .ledger .log-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "meta arrow" "desc desc";
+  }
+  .ledger .log-meta-wrap { display: flex; }
+}
+.publication article.essay {
+  padding: 0;
+  border: 0;
+}
+.publication article::after, .essay h3::before { content: none; }
+.essay h3 { padding: 0; }
+.essay .copy strong { display: inline; font: inherit; font-weight: 700; text-transform: none; }
+.publication .essay h1 {
+  font-size: clamp(42px, 8vw, 132px);
+  max-width: 20ch;
+}
+.essay ol {
+  padding-left: 2em;
+  margin-top: 2em;
+  list-style: decimal-leading-zero;
+}
+.essay li { padding: 6px 0; }
+.essay .copy {
+  max-width: 65ch;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.65;
+}
+.essay .copy p { font: inherit; }
+.essay .copy > p:first-child {
+  font-size: 1.4em;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+  color: var(--fg);
+}
+.essay h2 {
+  margin: 1.6em 0 .5em;
+  scroll-margin-top: 1em;
+  break-after: avoid;
+}
+.essay table, .essay pre {
+  width: 100%;
+  margin: 1.8em 0;
+  border-block: 1px solid var(--line);
+  break-inside: avoid;
+}
+.essay table { border-collapse: collapse; font-size: .9em; }
+.essay :is(th, td) {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: .65em .4em;
+}
+.essay code { font: .86em/1.65 "JetBrains Mono", monospace; }
+.essay pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1em;
+  filter: grayscale(1);
+}
+@media print {
+  .essay .passage { display: block; padding: 12pt 0; }
+  .essay h1 { font-size: 36pt; }
+  .essay h2 { font-size: 20pt; }
+  .essay .copy { font-size: 11pt; max-width: none; }
+  .essay ol, .essay .back-link, .essay + .onward { display: none; }
+  .essay pre { filter: none; overflow: visible !important; }
+  .essay pre, .essay pre * { background: white !important; color: black !important; }
+}
 .publication h1 {
   margin: clamp(24px, 4vw, 78px) 0 0.32em;
   font-size: clamp(48px, 14vw, 206px);

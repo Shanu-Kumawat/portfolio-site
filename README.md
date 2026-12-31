@@ -20,9 +20,29 @@ npm run dev
 - `src/data/projects.mjs` holds public project information, featured and compact ordering, HTTPS evidence and dated log entries. Check authorship and merge dates before revising the log. Use stable commit links for implementation claims. `studySlug` preserves the homepage `#overview` anchor alongside `/work/quickshell-overview/`.
 - `src/data/studies.mjs` holds the case studies and explicit reading order. Each key must match a project. Each section names a source on that project and may cite additional evidence. `src/pages/work/[id].astro` builds the routes and the next-study links. `src/layouts/Publication.astro` provides the reading layout.
 - `src/components/ProjectFigure.astro` contains diagrams and captioned images. Keep interactions usable with a keyboard and scripting disabled. Review visible text in every image, strip metadata, export only the relevant region to `public/media/`, specify its intrinsic dimensions and add the filename to the build inventory. Keep original captures outside the repository.
-- `src/pages/sitemap.xml.js` lists the homepage, personal pages, colophon and studies. `src/pages/404.astro` uses root-relative assets to support missing nested paths. `public/about.html` forwards old links to `/colophon/` with an immediate HTML refresh and an ordinary fallback link.
+- `src/pages/sitemap.xml.js` lists the homepage, personal pages, colophon, studies, log and writing. `src/pages/404.astro` uses root-relative assets to support missing nested paths. `public/about.html` forwards old links to `/colophon/` with an immediate HTML refresh and an ordinary fallback link.
 - `public/` is copied verbatim. It contains styles, scripts, fonts and licenses, static artwork, crawler directives and the Pages domain. Keep the reviewed file inventory in `scripts/validate.mjs` current when adding assets or pages.
 - `DESIGN.md` documents the composition and typography. `public/print.css` prints a condensed project portfolio.
+
+### Writing and the engineering log
+
+1. Start with a private engineering record. Verify the change against the implementation, review and test output. Record who reported, authored, assisted, reviewed and merged it. Separate exploratory probes from committed coverage, and a merge from a release. Omit unsupported claims.
+2. Choose the smallest useful update. A dated event with public evidence belongs in `log` in `src/data/projects.mjs`; use `YYYY-MM` when the day is unknown, or `YYYY-MM-DD`. Keep newest months first and review the homepage selection separately. A changed design decision belongs in a study. A reproducible lesson can become an article. Review résumé claims and media independently. Nothing imports private records automatically.
+3. Write trusted Markdown outside the checkout. Use the frontmatter below, a provisional date no later than today (UTC), `##` sections, fenced code with a language, and links to primary evidence near each claim. Use a project key from `readingOrder`. Include a readable explanation for each figure.
+
+```yaml
+---
+title: "A descriptive headline"
+description: "What the reader will learn."
+project: rent-khata
+published: "2026-12-31"
+status: draft
+---
+```
+
+4. Run `npm run draft -- /absolute/path/to/article.md`. This renders a separate temporary copy and serves the reading page at <http://127.0.0.1:4177/> with scripting disabled. Use a private machine, keep the port local and stop with Ctrl+C. The copy includes dependencies and temporary build caches; remove any leftover `writing-…` directory from the OS temporary directory after a hard interruption. Only the reading page and public assets are served. Site navigation is available in the full build.
+5. After editorial review, transfer only the public text to `src/content/writing/<slug>.md`, set `status: published` and confirm the intended publication date before release. Add the lowercase hyphenated slug to `src/data/releases.mjs`. Keep it permanent: `/writing/<slug>/` is the canonical URL and feed GUID. For a later substantive edit, preserve `published` and add `revised: "YYYY-MM-DD"` with a later date. Preserve linked section anchors.
+6. Run `npm test` and `npm run preview`. Inspect `/writing/`, the article, related study, `/log/`, `/rss.xml`, `/sitemap.xml` and `/writing/<slug>/cover.jpg`. The build creates social images locally. Check code wrapping, print text, both themes and the sanitized feed in a reader. Review public files and commit locally. Pushing and deploying each require separate approval.
 
 ### Personal pages and résumé
 

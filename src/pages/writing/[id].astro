@@ -1,0 +1,33 @@
+---
+import { render } from "astro:content";
+import Publication from "../../layouts/Publication.astro";
+import { articles } from "../../lib/writing.js";
+import { projects, studyPath } from "../../data/projects.mjs";
+export async function getStaticPaths() {
+  return (await articles()).map(article => ({ params: { id: article.id }, props: { article } }));
+}
+const { article } = Astro.props;
+const { title, description, published, revised, project } = article.data;
+const { Content, headings } = await render(article);
+---
+<Publication heading={title} intro={description} article={article}>
+  <article class="essay">
+    <a class="back-link" href="/writing/">← Writing</a>
+    <h1>{title}</h1>
+    <div class="passage">
+      <aside class="date">
+        Shanu Kumawat<br />
+        Published <time datetime={published}>{published}</time>
+        {revised && <div>Revised <time datetime={revised}>{revised}</time></div>}
+        <ol>
+          {headings.filter(h => h.depth === 2).map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        </ol>
+      </aside>
+      <div class="copy"><Content /></div>
+    </div>
+  </article>
+  <div class="passage onward">
+    <a class="citation" href="/writing/">← All writing</a>
+    <a href={studyPath(project)}>Case study: {projects[project].title} →</a>
+  </div>
+</Publication>

@@ -9,6 +9,7 @@ import { projectOrder, log } from "../data/projects.mjs";
 <!doctype html>
 <html lang="en" data-theme="dark">
   <head>
+    <link rel="alternate" type="application/rss+xml" title="Shanu Kumawat — Writing" href="/rss.xml" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0A0A0A" />
@@ -130,7 +131,8 @@ import { projectOrder, log } from "../data/projects.mjs";
             log
           </h2>
           <div class="log-list">
-            {log.map(entry => <LogEntry entry={entry} />)}
+            {log.filter(([, , , key]) => ["windows", "store", "switch", "setup"].includes(key)).map(entry => <LogEntry entry={entry} />)}
+            <a class="archive-link" href="/log/">Full engineering log →</a>
           </div>
         </div>
       </section>
