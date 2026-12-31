@@ -9,6 +9,7 @@ import { projects, records, log, projectOrder, studyPath } from "../src/data/pro
 import { studies, readingOrder } from "../src/data/studies.mjs";
 
 const read = (file) => readFileSync(`dist/${file}`, "utf8");
+const withheld = releases.filter(id => !publishedIds.includes(id));
 const origin = `https://${read("CNAME").trim()}`;
 assert.deepEqual([...readingOrder].sort(), Object.keys(studies).sort());
 assert.deepEqual([...projectOrder].sort(), Object.keys(projects).sort());
@@ -115,6 +116,11 @@ function inspect(node, file) {
 }
 
 for (const file of files) {
+  if (/\.(html|xml)$/.test(file)) {
+    const content = read(file);
+    for (const id of withheld)
+      assert(!content.includes(articlePath(id)), `Premature reference to ${id} in ${file}`);
+  }
   if (/\.(xml|html|css|js)$/.test(file))
     assert.doesNotMatch(read(file), /\/home\/|\/Users\/|file:\/\/|localhost:|127\.0\.0\.1:|data-review|Draft checklist/i);
   if (file.endsWith(".html")) {
@@ -129,6 +135,8 @@ for (const file of files) {
 }
 for (const [file, ref] of refs) {
   const url = new URL(ref, `${origin}/${file}`);
+  assert(["https:", "mailto:"].includes(url.protocol) && !url.username && !url.password,
+    `Unexpected URL scheme or embedded credentials in ${file}`);
   if (url.origin !== origin) continue;
   const target = filename(url.pathname);
   assert(files.has(target), `Missing ${ref} in ${file}`);

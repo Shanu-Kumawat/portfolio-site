@@ -1,5 +1,9 @@
 const { test, expect } = require("@playwright/test");
 const { profile } = require("../src/data/profile.mjs");
+const { readingOrder } = require("../src/data/studies.mjs");
+const { studyPath } = require("../src/data/projects.mjs");
+const { articlePath } = require("../src/data/releases.mjs");
+const { publishedIds } = require("../scripts/publications.mjs");
 
 test("contact and the complete footer share the viewport where space allows", async ({ page }) => {
   for (const [width, height] of [[1837, 973], [1366, 768], [1280, 720], [390, 844], [360, 800]]) {
@@ -139,9 +143,11 @@ test("text spacing at 320px", async ({ page }) => {
     "/about/",
     "/uses/",
     "/resume/",
-    "/work/dart-sdk/",
-    "/work/quickshell-overview/",
-    "/work/native-memory-inspector/",
+    ...readingOrder.map(studyPath),
+    "/log/",
+    "/writing/",
+    ...publishedIds.map(articlePath),
+    "/404.html",
     "/colophon/",
   ]) {
     await page.goto(path);
