@@ -24,6 +24,8 @@ const structured = article && {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#0a0a0a" />
+    <link rel="preload" as="font" type="font/woff2" href="/anton.woff2" crossorigin />
+    {article && <link rel="preload" as="font" type="font/woff2" href="/mono.woff2" crossorigin />}
     <title>{title}</title>
     <meta name="description" content={intro} />
     <link rel="canonical" href={canonical} />
