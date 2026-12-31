@@ -113,10 +113,12 @@ import { projectOrder, log } from "../data/projects.mjs";
               I’m Shanu, a software engineer based in India. I work on the diagnostics you see when code won’t
               compile, the tools you use to manage Linux, and apps that keep working offline.
             </p>
-            <a href="/about/">About me →</a>
-            <a href="/resume/">Résumé →</a>
-            <a href="#log">Engineering log ↓</a>
-            <a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <div class="work-directory">
+              <a href="/about/">About me →</a>
+              <a href="/resume/">Résumé →</a>
+              <a href="#log">Engineering log ↓</a>
+              <a href="https://github.com/Shanu-Kumawat" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            </div>
           </div>
           <div class="work-list">
             {projectOrder.map(id => <ProjectRow id={id} />)}

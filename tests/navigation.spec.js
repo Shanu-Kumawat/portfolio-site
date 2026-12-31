@@ -1,4 +1,36 @@
 const { test, expect } = require("@playwright/test");
+const { profile } = require("../src/data/profile.mjs");
+
+test("work introduction and menu adapt to viewport changes", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 390 });
+  await page.goto("/#work");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".preface")).toHaveCSS("position", "static");
+  const links = await page.locator(".work-directory a").evaluateAll(nodes =>
+    nodes.map(node => [node.offsetLeft, node.offsetTop]));
+  expect(links[0][0]).toBe(links[2][0]);
+  expect(links[1][0]).toBe(links[3][0]);
+  expect(links[0][1]).toBe(links[1][1]);
+  expect(links[2][1]).toBe(links[3][1]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click("summary");
+  await expect(page.locator('.menu a[href="/resume/"]')).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.locator(".menu")).not.toHaveAttribute("open");
+  await expect(page.locator(".preface")).toHaveCSS("position", "sticky");
+});
+
+test("reading pages identify the parent section and offer direct contact", async ({ page }) => {
+  await page.goto("/writing/dart-switch-negation/");
+  await expect(page.locator("header a[aria-current]:visible")).toHaveAttribute("href", "/writing/");
+  await expect(page.locator('footer a[href^="mailto:"]')).toHaveAttribute("href", `mailto:${profile.email}`);
+  await page.click('.onward a[href^="/work/"]');
+  await expect(page.locator("header a[aria-current]:visible")).toHaveAttribute("href", "/#work");
+  await page.click('footer a[href="/resume/"]');
+  await expect(page.locator('footer [aria-current="page"]')).toHaveAttribute("href", "/resume/");
+  await page.click('footer .imprint a[href="#top"]');
+  await expect(page.locator("header")).toBeInViewport();
+});
 
 test("skip the cover and return to a study by keyboard", async ({ page }) => {
   await page.goto("/");

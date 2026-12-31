@@ -1,34 +1,36 @@
 ---
+import Mark from "./Mark.astro";
+import { profile } from "../data/profile.mjs";
 const { home = false } = Astro.props;
 const root = home ? "" : "/";
+const groups = [
+  ["Explore", [["Selected work", `${root}#work`], ["Writing", "/writing/"], ["Engineering log", "/log/"], ["RSS feed", "/rss.xml"]]],
+  ["Profile", [["About", "/about/"], ["Résumé", "/resume/"], ["Uses", "/uses/"], ["About this site", "/colophon/"]]],
+  ["Elsewhere", [["GitHub", "https://github.com/Shanu-Kumawat"], ["X", "https://x.com/Shanu_Kumawat01"], ["Valgravia", "https://valgravia.com"]]],
+];
 ---
-<footer class="container site-footer">
+<footer class="container site-footer" id="footer">
   <div class="directory">
     <div class="signature">
-      <a href={home ? "#top" : "/"}>Shanu Kumawat</a>
-      <span>India / IST</span>
+      <a class="signoff" href={home ? "#top" : "/"}><Mark /><span>{profile.name}</span></a>
+      {home ? <span class="location">India / IST</span> : (
+        <div class="correspondence"><!--email_off--><a href={`mailto:${profile.email}`}>{profile.email} ↗</a><!--/email_off--></div>
+      )}
     </div>
-    <div role="navigation" aria-label="Explore">
-      <a href={`${root}#work`}>Selected work</a>
-      <a href="/writing/">Writing</a>
-      <a href="/log/">Engineering log</a>
-      <a href="/colophon/" aria-current={Astro.url.pathname === "/colophon/" ? "page" : undefined}>About this site</a>
-    </div>
-    <div role="navigation" aria-label="Profile">
-      <a href="/about/">About</a>
-      <a href="/resume/">Résumé</a>
-      <a href="/uses/">Uses</a>
-    </div>
-    <div role="navigation" aria-label="Elsewhere">
-      <a href="https://github.com/Shanu-Kumawat">GitHub ↗</a>
-      <a href="https://x.com/Shanu_Kumawat01">X ↗</a>
-      <a href="https://valgravia.com">Valgravia ↗</a>
-      <a href="/rss.xml">RSS</a>
-    </div>
+    {groups.map(([label, links]) => (
+      <div class="destinations" role="navigation" aria-label={label}>
+        <span aria-hidden="true">{label}</span>
+        {links.map(([text, href]) => (
+          <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>
+            {text}{href.startsWith("https:") && <span aria-hidden="true"> ↗</span>}
+          </a>
+        ))}
+      </div>
+    ))}
   </div>
   <div class="imprint">
     <span>© {new Date().getUTCFullYear()} Shanu Kumawat</span>
-    {home ? <button id="print">Print portfolio</button> : <a href="/#contact">Contact →</a>}
-    <a href="#top">Back to top ↑</a>
+    {home ? <button id="print">Print portfolio</button> : <span class="location">India / IST</span>}
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </div>
 </footer>

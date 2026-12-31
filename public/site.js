@@ -9,6 +9,9 @@
   var copyEmailBtn = document.getElementById("copy-email-btn");
   const menu = document.querySelector(".menu");
   if (menu) {
+    matchMedia("(max-width: 700px)").addEventListener("change", () => {
+      menu.open = false;
+    });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && menu.open) {
         menu.open = false;

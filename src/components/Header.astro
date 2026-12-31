@@ -1,6 +1,12 @@
 ---
+import Mark from "./Mark.astro";
 const { home = false } = Astro.props;
 const root = home ? "" : "/";
+const current = (href) => {
+  if (Astro.url.pathname === href) return "page";
+  if (href === "/writing/" && Astro.url.pathname.startsWith(href)) return "true";
+  if (href === "/#work" && Astro.url.pathname.startsWith("/work/")) return "true";
+};
 const links = [
   ["About", "/about/"],
   ["Résumé", "/resume/"],
@@ -14,22 +20,18 @@ const links = [
     <div id="sr-status" class="sr-only" aria-live="polite"></div>
     <header>
       <a class="seal" href={home ? "#top" : "/"} aria-label="Shanu Kumawat home">
-        <svg width="46" height="40" viewBox="0 0 46 40" fill="currentColor" aria-hidden="true">
-          <path d="M2 34 17 6h4L6 34z" />
-          <path d="M10 34 25 6h4L14 34z" />
-          <path d="M18 34 33 6h4L22 34zm9-10 2.5-4.5L39 34h-5zm5-8 2.5-4.5L46 29h-5z" />
-        </svg>
+        <Mark />
       </a>
       <nav aria-label="Primary">
-        <a href={root + "#work"}>Work</a>
-        <a class="desktop-link" href="/writing/" aria-current={Astro.url.pathname === "/writing/" ? "page" : undefined}>Writing</a>
-        <a class="desktop-link" href="/log/" aria-current={Astro.url.pathname === "/log/" ? "page" : undefined}>Log</a>
-        <a class="desktop-link" href="/about/" aria-current={Astro.url.pathname === "/about/" ? "page" : undefined}>About</a>
+        <a href={root + "#work"} aria-current={current(root + "#work")}>Work</a>
+        <a class="desktop-link" href="/writing/" aria-current={current("/writing/")}>Writing</a>
+        <a class="desktop-link" href="/log/" aria-current={current("/log/")}>Log</a>
+        <a class="desktop-link" href="/about/" aria-current={current("/about/")}>About</a>
         <a href={root + "#contact"}>Contact</a>
         <details class="menu">
           <summary>Menu</summary>
           <div>
-            {links.map(([label, href]) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
+            {links.map(([label, href]) => <a href={href} aria-current={current(href)}>{label}</a>)}
           </div>
         </details>
         {home && <button class="motion-switch" hidden aria-label="Pause motion"></button>}
