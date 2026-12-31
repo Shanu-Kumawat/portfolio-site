@@ -11,7 +11,18 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("the compact menu stays above moving titles and section rules", async ({ page }) => {
+test("project hover preserves the row height at the desktop breakpoint", async ({ page }) => {
+  await page.setViewportSize({ width: 961, height: 800 });
+  await page.goto("/#native-memory-inspector");
+  await page.evaluate(() => document.fonts.ready);
+  const row = page.locator("#native-memory-inspector");
+  const height = await row.evaluate(el => el.offsetHeight);
+  await row.locator(".study-link").hover();
+  await row.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  expect(await row.evaluate(el => el.offsetHeight)).toBe(height);
+});
+
+test("the compact menu stays above moving titles", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/work/navix/");
   await page.click("summary");
@@ -26,6 +37,7 @@ test("fresh study draws its shared edge once, including after scroll reversal", 
   const edge = page.locator(".shared-edge");
   await edge.scrollIntoViewIfNeeded();
   await expect.poll(events).toContain("connect");
+  expect(await events()).not.toContain("rule-in");
   await page.locator("h1").scrollIntoViewIfNeeded();
   await edge.scrollIntoViewIfNeeded();
   await page.locator('[name="triangle"][value="second"]').check();

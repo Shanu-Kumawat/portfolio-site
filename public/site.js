@@ -303,8 +303,8 @@
     const accents = [
       ".spread h2", ".work-list article", ".spread .log-row", ".email",
       ".opening", ".biography", ".prose h2", ".setup", ".ledger", ".contributions",
-      "[data-project] section.passage", "[data-project] figure img", ".demo svg",
-      ".bytes", ".payment", ".specimen", ".keys", ".onward", ".directory",
+      "[data-project] section.passage:has(.date)", "[data-project] figure img", ".demo svg",
+      ".bytes", ".payment", ".specimen", ".keys", ".directory",
     ];
     document.querySelectorAll(accents.join(",")).forEach(el => reveals.observe(el));
     function finishGroup({ target }) {
@@ -327,6 +327,18 @@
 
   const projects = [...document.querySelectorAll(".work-list article")];
   if (!projects.length) return;
+  const contactTop = document.querySelector(".contact-top");
+  if (contactTop && "IntersectionObserver" in window) {
+    let footerVisible = false;
+    function syncTopLink() {
+      contactTop.hidden = footerVisible && document.activeElement !== contactTop;
+    }
+    contactTop.addEventListener("blur", syncTopLink);
+    new IntersectionObserver(([entry]) => {
+      footerVisible = entry.intersectionRatio >= .75;
+      syncTopLink();
+    }, { threshold: .75 }).observe(document.querySelector(".imprint a"));
+  }
   for (const link of document.querySelectorAll(".study-link")) {
     link.addEventListener("click", (e) => {
       if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)

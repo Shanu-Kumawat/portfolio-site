@@ -60,7 +60,9 @@ Close each page with the geometric mark and stacked name. The directory uses rul
 
 Set directory links in medium Inter, sentence case, with monospaced uppercase group labels. Keep the signature and destinations aligned across the three rules and preserve 44px link targets.
 
-Reserve continuous pointer response for the sculpture. On a fresh visit, let display type rise through a shallow cut. Use the same deceleration for smaller movements of captions and grouped headings. Trace rules at section boundaries. Give figures one subject-specific gesture, such as drawing the shared edge of the mesh. Never change a diagram selection during an entrance. Leave article bodies, code and résumé content still.
+Reserve continuous pointer response for the sculpture. On a fresh visit, let display type rise through a cut. Use the same deceleration for smaller movements of captions and grouped headings. Keep structural rules still. Give figures one subject-specific gesture, such as drawing the shared edge of the mesh. Never change a diagram selection during an entrance. Leave article bodies, code and résumé content still.
+
+Order the desktop links Work, About, Writing, Log, Contact. Keep the short Top link inside Contact, clear of the controls. It yields to the footer’s Back to top link once that link is visible, preserving keyboard focus. Keep each external footer label and its arrow together.
 
 Settle entrances before paint on direct fragments, reload, history traversal and repeat visits within the tab. Session storage is optional. Observe only selected groups, once; never hide content pending intersection. A fragment jump, saved pause or reduced motion ends the sequence. Keep native document navigation and browser focus restoration.
 

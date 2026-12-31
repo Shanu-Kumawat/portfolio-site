@@ -10,9 +10,9 @@ const current = (href) => {
 const links = [
   ["About", "/about/"],
   ["Résumé", "/resume/"],
-  ["Uses", "/uses/"],
   ["Writing", "/writing/"],
   ["Engineering log", "/log/"],
+  ["Uses", "/uses/"],
   ["About this site", "/colophon/"],
 ];
 ---
@@ -24,9 +24,9 @@ const links = [
       </a>
       <nav aria-label="Primary">
         <a href={root + "#work"} aria-current={current(root + "#work")}>Work</a>
+        <a class="desktop-link" href="/about/" aria-current={current("/about/")}>About</a>
         <a class="desktop-link" href="/writing/" aria-current={current("/writing/")}>Writing</a>
         <a class="desktop-link" href="/log/" aria-current={current("/log/")}>Log</a>
-        <a class="desktop-link" href="/about/" aria-current={current("/about/")}>About</a>
         <a href={root + "#contact"}>Contact</a>
         <details class="menu">
           <summary>Menu</summary>

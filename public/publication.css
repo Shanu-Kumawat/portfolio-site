@@ -430,23 +430,6 @@
   justify-self: start;
 }
 @media screen {
-  .publication .passage.entered { position: relative; }
-  .passage.entered::before {
-    content: "";
-    position: absolute;
-    inset: -1px 0 auto;
-    height: 1px;
-    background: var(--fg-muted);
-    transform-origin: left;
-    opacity: 0;
-    animation: rule-in .56s var(--out);
-    pointer-events: none;
-  }
-  @keyframes rule-in {
-    from { transform: scaleX(0); opacity: .75; }
-    65% { transform: scaleX(1); opacity: .5; }
-    to { opacity: 0; }
-  }
   .opening.entered h2, .prose h2.entered {
     animation: align .46s .06s var(--out) backwards;
   }
@@ -462,8 +445,13 @@
   }
   .contributions.entered li:nth-child(2) { animation-delay: 50ms; }
   .contributions.entered li:nth-child(3) { animation-delay: 100ms; }
-  .demo svg.entered .floating, .payment.entered, .bills img.entered {
+  .demo svg.entered .floating, .payment.entered {
     animation: align .48s var(--out) backwards;
+  }
+  .bills img.entered { animation: print-in .52s var(--out) backwards; }
+  @keyframes print-in {
+    from { clip-path: inset(0 0 22%); translate: 0 14px; }
+    to { clip-path: inset(0); translate: 0 0; }
   }
   .bills a + a img.entered { animation-delay: 70ms; }
   .demo svg.entered .shared-edge {
@@ -476,8 +464,15 @@
   [data-project] figure > a img.entered, .bytes.entered {
     animation: scan .5s var(--out);
   }
+  [data-project="navix"] figure > a img.entered {
+    animation: viewport-in .62s var(--out);
+  }
+  @keyframes viewport-in {
+    from { clip-path: polygon(0 0, 70% 0, 50% 100%, 0 100%); }
+    to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  }
   @keyframes scan {
-    from { clip-path: inset(0 18% 0 0); opacity: .7; }
+    from { clip-path: inset(0 38% 0 0); opacity: .8; }
     to { clip-path: inset(0); }
   }
   .bytes span { transition: background-color .16s, color .16s; }

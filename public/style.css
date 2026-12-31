@@ -407,10 +407,12 @@ article p {
   font:
     400 23px/1 Inter,
     sans-serif;
-  transition: transform 0.3s var(--out);
+  transition: transform .24s var(--out);
 }
+.study-link span { transition: translate .28s var(--out); }
+.study-link:is(:hover, :focus-visible) span { translate: 4px 0; }
 .study-link:is(:hover, :focus-visible) b {
-  transform: translateX(4px);
+  transform: translateX(5px);
 }
 .back-link {
   display: inline-block;
@@ -502,6 +504,23 @@ article p {
   align-items: center;
   background: var(--bg);
 }
+@media screen {
+  .contact-top:not([hidden]) {
+    position: absolute;
+    bottom: 10px;
+    right: max(var(--edge), (100% - 1500px) / 2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 9px;
+    min-height: 44px;
+    background: var(--bg);
+    font: var(--mono);
+    text-transform: uppercase;
+  }
+  .contact-top span { transition: translate .22s var(--out); }
+  .contact-top:is(:hover,:focus-visible) span { translate: 0 -4px; }
+}
 .resume-link {
   padding: 13px 16px;
   font: var(--mono);
@@ -584,7 +603,13 @@ article p {
   text-transform: none;
   letter-spacing: -.018em;
 }
+.destinations a[href^="https:"] {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  flex: none;
+}
 .destinations a span {
+  flex: none;
   font: var(--mono);
   transition: translate .22s var(--out);
 }
@@ -655,13 +680,13 @@ article p {
   .imprint > span:first-child { grid-column: 1/-1; }
   .imprint a { grid-column: 2; }
 }
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 501px) {
   #contact {
     min-height: 236px;
   }
 }
 @media print {
-  .site-footer {
+  .site-footer, .contact-top {
     display: none;
   }
 }
@@ -848,21 +873,6 @@ article.current h3::before,
 article:focus-within h3::before {
   color: var(--fg);
 }
-article:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--fg-muted);
-  transform-origin: left;
-  transform: scaleX(0);
-  transition: transform 0.45s var(--out);
-}
-article:is(:focus-within, :hover)::after {
-  transform: scaleX(1);
-}
 :is(.seal, .signoff) path {
   transition: transform 0.4s var(--out);
 }
@@ -888,7 +898,7 @@ nav a::after,
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.3s var(--out);
+  transition: transform .2s var(--out);
 }
 nav a:is(:hover, :focus-visible),
 .preface a:hover,
@@ -899,6 +909,7 @@ nav a:is(:hover, :focus-visible),
 :is(nav, .preface, .site-footer) a:is(:hover, :focus-visible)::after {
   transform: scaleX(1);
   transform-origin: left;
+  transition-duration: .28s;
 }
 .log-row {
   position: relative;
@@ -947,15 +958,14 @@ button:active,
   .email:hover {
     letter-spacing: 0.008em;
   }
-  h3 {
-    transition:
-      font-weight 0.38s,
-      letter-spacing 0.38s;
+  .work-list h3 {
+    transition: text-shadow .25s var(--out);
   }
-  .work-list article:hover h3 {
-    font-weight: 635;
-    letter-spacing: -0.055em;
+  .work-list article:is(:hover, :focus-within) h3 {
+    /* Thicken the ink without changing line breaks at the grid breakpoint. */
+    text-shadow: .014em 0 currentColor, -.008em 0 currentColor;
   }
+  .work-list h3::before, .study-link span { text-shadow: none; }
 }
 @keyframes press {
   0% {
@@ -995,7 +1005,7 @@ button:active,
   }
 }
 @keyframes typeset {
-  from { clip-path: inset(-10% -5% 35%); translate: 0 .15em; }
+  from { clip-path: inset(-10% -5% 68%); translate: 0 .32em; }
   to { clip-path: inset(-10% -5% -10%); translate: 0 0; }
 }
 @keyframes align {

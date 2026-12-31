@@ -1,6 +1,37 @@
 const { test, expect } = require("@playwright/test");
 const { profile } = require("../src/data/profile.mjs");
 
+test("contact hands off to the footer without covering the controls", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 420 });
+  await page.goto("/#contact");
+  const top = page.locator(".contact-top");
+  await expect(top).toBeInViewport();
+  const controls = await page.locator(".contact-tools").boundingBox();
+  expect((await top.boundingBox()).y).toBeGreaterThanOrEqual(controls.y + controls.height);
+  await top.click();
+  await expect(page.locator("header")).toBeInViewport();
+  await page.locator(".imprint a").scrollIntoViewIfNeeded();
+  await expect(top).toBeHidden();
+});
+
+test("external footer labels stay on one line with their arrows", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1837, 1121, 801, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const links = page.locator('.destinations a[href^="https:"]');
+    await expect(links).toHaveCount(3);
+    expect(await links.evaluateAll(nodes => nodes.every(link => {
+      const text = document.createRange();
+      text.selectNodeContents(link.firstChild);
+      const arrow = link.querySelector("span").getBoundingClientRect();
+      const label = text.getBoundingClientRect();
+      return text.getClientRects().length === 1 && label.top < arrow.bottom &&
+        label.bottom > arrow.top && arrow.right <= innerWidth;
+    })), `${width}px`).toBe(true);
+  }
+});
+
 test("work introduction and menu adapt to viewport changes", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 390 });
   await page.goto("/#work");
