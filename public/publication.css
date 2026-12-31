@@ -124,6 +124,46 @@
 .publication figcaption:last-child {
   margin: 14px 0 0;
 }
+.essay .comparison {
+  width: 100%;
+  margin: 2em 0;
+  border-top: 1px solid var(--fg);
+  padding-top: 1em;
+  font-size: clamp(13px, 1.1vw, 16px);
+}
+.comparison legend { padding: 0; }
+.comparison label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  margin-right: 1em;
+  cursor: pointer;
+}
+.comparison table {
+  margin: 1em 0 0;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.comparison caption {
+  background: var(--fg);
+  color: var(--bg);
+  text-align: left;
+  padding: .65em .4em;
+}
+.comparison th { font-weight: 400; }
+.comparison thead { color: var(--fg-muted); }
+.comparison tbody td:last-child {
+  font: 550 1.3em Inter, sans-serif;
+}
+.comparison fieldset { display: none; }
+@media screen {
+  @supports selector(:has(:checked)) {
+    .comparison fieldset { display: block; }
+    .comparison:has(label:first-of-type input:checked) table:last-of-type,
+    .comparison:has(label:last-of-type input:checked) table:first-of-type { display: none; }
+  }
+}
 .bills {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

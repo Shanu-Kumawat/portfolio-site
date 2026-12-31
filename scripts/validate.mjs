@@ -136,7 +136,9 @@ for (const [i, item] of items.entries()) {
   assert(!i || Date.parse(items[i - 1].pubDate) >= Date.parse(item.pubDate));
   const body = item["content:encoded"];
   assert.match(body, /<p>/);
-  assert.doesNotMatch(body, /<(?:script|iframe|style)\b/i);
+  assert.doesNotMatch(body, /<(?:script|iframe|style|fieldset|input)\b/i);
+  const source = read(filename(new URL(item.link).pathname));
+  assert.equal(body.match(/<table\b/g)?.length, source.match(/<table\b/g)?.length, "RSS must preserve comparison tables");
   for (const [, url] of body.matchAll(/(?:href|src)="([^"]*)"/g)) {
     assert.match(url, /^(https:|mailto:)/);
     if (url.startsWith(origin + "/")) assert(files.has(filename(new URL(url).pathname)), url);

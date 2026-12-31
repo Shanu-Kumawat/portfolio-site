@@ -5,6 +5,24 @@ const { execFileSync } = require("node:child_process");
 
 test.describe("static publishing", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 600 } });
+  for (const [id, first, second] of [
+    ["billing-day", ["Jan 31", "Feb 28", "Mar 31"], ["Jan 31", "Feb 29", "Mar 31"]],
+    ["dart-switch-negation", ["case Colors()", "Yes", "then"], ["case Colors()", "No", "else"]],
+  ]) {
+    test(`keyboard comparison and print fallback: ${id}`, async ({ page }) => {
+      await page.goto(articlePath(id));
+      const figure = page.locator(".comparison");
+      const row = figure.locator("table:visible tbody tr:last-child > *");
+      await expect(row).toHaveText(first);
+      await figure.getByRole("radio").first().press("ArrowRight");
+      await expect(row).toHaveText(second);
+      await page.emulateMedia({ media: "print" });
+      await expect(figure.locator("table:visible")).toHaveCount(2);
+      await expect(figure.locator("fieldset")).toBeHidden();
+      await page.goto("/log/");
+      await expect(page.locator(`main a[href="${articlePath(id)}"]`)).toBeVisible();
+    });
+  }
   test("navigate the archive, section links, study and log without scripts", async ({ page }) => {
     await page.goto("/");
     await page.click("summary");
@@ -29,9 +47,11 @@ test.describe("static publishing", () => {
 
 test("highlighted code stays selectable in print", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "Chromium PDF export");
-  await page.goto(articlePath("billing-day"));
-  await expect(page.locator("pre.astro-code[data-language=dart]")).toBeVisible();
   await page.emulateMedia({ media: "print" });
-  const text = execFileSync("pdftotext", ["-", "-"], { input: await page.pdf({ format: "A4" }) });
-  expect(text.toString()).toContain("originalAnchorDay");
+  for (const [id, token] of [["billing-day", "originalAnchorDay"], ["dart-switch-negation", "node.notOperator"]]) {
+    await page.goto(articlePath(id));
+    await expect(page.locator("pre.astro-code[data-language=dart]").filter({ hasText: token }).first()).toBeVisible();
+    const text = execFileSync("pdftotext", ["-", "-"], { input: await page.pdf({ format: "A4" }) });
+    expect(text.toString()).toContain(token);
+  }
 });

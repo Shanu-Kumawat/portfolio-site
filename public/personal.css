@@ -50,6 +50,12 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
+.passage.opening h2:has(a) {
+  line-height: 1.16;
+}
+.passage.opening h2 a:not(.citation) {
+  text-underline-offset: .08em;
+}
 .prose p {
   font-size: clamp(17px, 1.45vw, 22px);
   line-height: 1.65;

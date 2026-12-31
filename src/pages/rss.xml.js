@@ -19,6 +19,7 @@ export async function GET({ site }) {
         description: data.description,
         pubDate: new Date(data.published),
         content: sanitize(html, {
+          nonTextTags: ["script", "style", "textarea", "option", "noscript", "fieldset"],
           allowedTags: [...sanitize.defaults.allowedTags, "img"],
           transformTags: {
             a: (tagName, { href }) => ({ tagName, attribs: href ? { href: new URL(href, link).href } : {} }),

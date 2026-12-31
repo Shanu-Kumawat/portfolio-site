@@ -28,13 +28,14 @@ npm run dev
 
 1. Start with a private engineering record. Verify the change against the implementation, review and test output. Record who reported, authored, assisted, reviewed and merged it. Separate exploratory probes from committed coverage, and a merge from a release. Omit unsupported claims.
 2. Choose the smallest useful update. A dated event with public evidence belongs in `log` in `src/data/projects.mjs`; use `YYYY-MM` when the day is unknown, or `YYYY-MM-DD`. Keep newest months first and review the homepage selection separately. A changed design decision belongs in a study. A reproducible lesson can become an article. Review résumé claims and media independently. Nothing imports private records automatically.
-3. Write trusted Markdown outside the checkout. Use the frontmatter below, a provisional date no later than today (UTC), `##` sections, fenced code with a language, and links to primary evidence near each claim. Use a project key from `readingOrder`. Include a readable explanation for each figure.
+3. Write trusted Markdown outside the checkout. Use the frontmatter below, a provisional date no later than today (UTC), `##` sections, fenced code with a language, and links to primary evidence near each claim. Use a project key from `readingOrder`. The optional `event` is the evidence key for the relevant log row, independent of publication date. Include a readable explanation for each figure. For two-state comparisons, follow the existing `<figure class="comparison">` examples: put only controls inside the fieldset. RSS omits controls and retains both captioned tables, as does print.
 
 ```yaml
 ---
 title: "A descriptive headline"
 description: "What the reader will learn."
 project: rent-khata
+event: store
 published: "2026-12-31"
 status: draft
 ---
