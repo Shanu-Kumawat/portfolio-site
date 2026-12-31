@@ -430,8 +430,8 @@
   justify-self: start;
 }
 @media screen {
-  .publication .passage.ruled { position: relative; }
-  .passage.ruled::before {
+  .publication .passage.entered { position: relative; }
+  .passage.entered::before {
     content: "";
     position: absolute;
     inset: -1px 0 auto;
@@ -439,13 +439,48 @@
     background: var(--fg-muted);
     transform-origin: left;
     opacity: 0;
-    animation: rule-in .68s var(--out);
+    animation: rule-in .56s var(--out);
+    pointer-events: none;
   }
   @keyframes rule-in {
     from { transform: scaleX(0); opacity: .75; }
     65% { transform: scaleX(1); opacity: .5; }
     to { opacity: 0; }
   }
+  .opening.entered h2, .prose h2.entered {
+    animation: align .46s .06s var(--out) backwards;
+  }
+  .opening.entered :is(.tags, .date), .biography.entered .profile-links,
+  .ledger.entered h2, .setup.entered h2, [data-project] section.entered .date {
+    animation: index-in .4s var(--out);
+  }
+  @keyframes index-in {
+    from { translate: -9px 0; opacity: .6; }
+  }
+  .contributions.entered li:nth-child(-n+3) {
+    animation: align .36s var(--out) backwards;
+  }
+  .contributions.entered li:nth-child(2) { animation-delay: 50ms; }
+  .contributions.entered li:nth-child(3) { animation-delay: 100ms; }
+  .demo svg.entered .floating, .payment.entered, .bills img.entered {
+    animation: align .48s var(--out) backwards;
+  }
+  .bills a + a img.entered { animation-delay: 70ms; }
+  .demo svg.entered .shared-edge {
+    animation: connect .58s var(--out);
+  }
+  @keyframes connect {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  }
+  [data-project] figure > a img.entered, .bytes.entered {
+    animation: scan .5s var(--out);
+  }
+  @keyframes scan {
+    from { clip-path: inset(0 18% 0 0); opacity: .7; }
+    to { clip-path: inset(0); }
+  }
+  .bytes span { transition: background-color .16s, color .16s; }
   .publication :is(.citation,.back-link,.archive-link,.onward a,.profile-links a,.contributions a span:last-child) {
     transition: translate .25s var(--out), color .2s, text-decoration-color .2s;
   }

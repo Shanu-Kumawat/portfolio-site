@@ -576,7 +576,19 @@ article p {
 }
 .destinations > span { flex-basis: 14%; }
 .correspondence a { display: inline-block; }
-.destinations a { display: flex; align-items: center; gap: 5px; }
+.directory .destinations a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 clamp(15px, 1.13vw, 18px)/1.24 Inter, sans-serif;
+  text-transform: none;
+  letter-spacing: -.018em;
+}
+.destinations a span {
+  font: var(--mono);
+  transition: translate .22s var(--out);
+}
+.destinations a:is(:hover, :focus-visible) span { translate: 2px -2px; }
 .imprint {
   display: grid;
   grid-template-columns: 38% 1fr auto;
@@ -628,7 +640,6 @@ article p {
     border-bottom: 1px solid var(--line);
   }
   .signature .location { margin-top: 14px; }
-  .destinations a { letter-spacing: .025em; }
   .directory > :last-child {
     grid-column: 1/-1;
     display: flex;
@@ -764,6 +775,7 @@ nav [aria-current], .directory [aria-current] {
   .menu {
     display: block;
     position: relative;
+    z-index: 3;
   }
   .menu summary {
     cursor: pointer;
@@ -982,17 +994,43 @@ button:active,
     opacity: 0.2;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@keyframes typeset {
+  from { clip-path: inset(-10% -5% 35%); translate: 0 .15em; }
+  to { clip-path: inset(-10% -5% -10%); translate: 0 0; }
+}
+@keyframes align {
+  from { opacity: .65; translate: 0 8px; }
+}
+@keyframes label-in {
+  from { translate: 0 5px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-settled]) .notes :is(main > h1, .personal-intro h1) {
+    animation: typeset .5s var(--out);
+  }
+  :root:not([data-settled]) .notes :is([data-project] > h1, .personal-intro h1) {
+    animation-duration: .62s;
+  }
+  :root:not([data-settled]) .notes :is(.personal-intro > :last-child, .archive-link, .experiment .explanation > h2:first-child) {
+    animation: align .42s .07s var(--out) backwards;
+  }
+  :root:not([data-settled]) .essay h1 { animation: align .32s var(--out); }
+  .menu[open] div { animation: align .2s var(--out); }
+  .directory.entered .signature { animation: align .46s var(--out); }
+  .directory.entered .destinations > span { animation: label-in .38s .06s var(--out) backwards; }
+  .specimen.entered { animation: align .5s var(--out); }
+  .keys.entered { animation: align .36s var(--out); }
+  :root:not([data-settled]) .missing .cover .title { animation: typeset .4s var(--out); }
   :root:not([data-paused], [data-settled]) #top .cover .fold {
     animation: ink 0.85s var(--out);
   }
-  :root:not([data-paused], [data-settled]) .cover .title {
+  :root:not([data-paused], [data-settled]) #top .cover .title {
     animation: press 0.9s 0.08s cubic-bezier(0.43, 0, 0.14, 1) backwards;
   }
   :root:not([data-paused], [data-settled]) body:not(.notes) :is(header, .margin) {
     animation: settle 0.5s 0.42s var(--out) backwards;
   }
-  .entered:is(h2, .email) {
+  .spread h2.entered, .email.entered {
     animation: cut 0.64s var(--out);
   }
   article.entered h3 {
@@ -1002,7 +1040,7 @@ button:active,
     animation: settle 0.32s var(--out);
   }
   @supports (animation-timeline: view()) {
-    :root[data-settled]:not([data-paused]) .cover .title {
+    :root[data-settled]:not([data-paused]) #top .cover .title {
       animation: withdraw linear both;
       animation-timeline: --cover;
       animation-range: exit 0% exit 65%;
@@ -1010,7 +1048,7 @@ button:active,
     :root:not([data-paused]) .cover {
       view-timeline: --cover;
     }
-    :root:not([data-paused], [data-settled]) .cover .title {
+    :root:not([data-paused], [data-settled]) #top .cover .title {
       animation:
         press 0.9s 0.08s cubic-bezier(0.43, 0, 0.14, 1) backwards,
         withdraw linear both;

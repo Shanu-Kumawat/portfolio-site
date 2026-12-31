@@ -58,7 +58,11 @@ Shared navigation scrolls away with the page. The mark returns home. Reading pag
 
 Close each page with the geometric mark and stacked name. The directory uses ruled rows on wide displays and groups Explore, Profile and Elsewhere into columns on smaller screens. Place a direct email link below the signature on internal pages. The homepage already provides this address above the directory.
 
-Reserve continuous pointer response for the sculpture. On studies and indexes, a short stroke can trace the opening rule once, leaving text visible. Animate selected geometry, link direction and control state at the point of interaction. Avoid delayed reveals in reading and résumé content. Use the shared easing and suppress transitions and animations under either reduced motion or the saved pause setting.
+Set directory links in medium Inter, sentence case, with monospaced uppercase group labels. Keep the signature and destinations aligned across the three rules and preserve 44px link targets.
+
+Reserve continuous pointer response for the sculpture. On a fresh visit, let display type rise through a shallow cut. Use the same deceleration for smaller movements of captions and grouped headings. Trace rules at section boundaries. Give figures one subject-specific gesture, such as drawing the shared edge of the mesh. Never change a diagram selection during an entrance. Leave article bodies, code and résumé content still.
+
+Settle entrances before paint on direct fragments, reload, history traversal and repeat visits within the tab. Session storage is optional. Observe only selected groups, once; never hide content pending intersection. A fragment jump, saved pause or reduced motion ends the sequence. Keep native document navigation and browser focus restoration.
 
 Keep Work and Contact visible at small widths. A native disclosure exposes the other destinations without scripting. Personal pages pair a large left-aligned heading with an introduction in Inter. The web résumé uses the same ruled grid, with dates subordinate to roles. Print the résumé as a single column in static Inter, with text contacts, selectable sections and linked evidence.
 

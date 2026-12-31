@@ -69,13 +69,14 @@ test.describe("rendering", () => {
       }
     });
   }
-  test("touch, zoom and forced colors", async ({ browser }) => {
+  test("touch, zoom and forced colors", async ({ browser, baseURL }) => {
     const page = await browser.newPage({
+      baseURL,
       hasTouch: true,
       deviceScaleFactor: 3,
       viewport: { width: 390, height: 844 },
     });
-    await page.goto("http://127.0.0.1:4173/");
+    await page.goto("/");
     const canvas = page.locator("#surface");
     await expect(canvas).toHaveCSS("opacity", "0");
     await page.touchscreen.tap(190, 400);

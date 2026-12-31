@@ -290,17 +290,39 @@
     });
   }
 
-  // Only accent the first rule of an editorial spread. Text is always visible.
-  const accents = document.querySelectorAll("[data-project] .opening, .biography, .setup:first-of-type, .ledger:first-of-type, .archive-link + .opening");
-  if (accents.length && !quiet() && !location.hash && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
-    const rules = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
+  // Accents enhance visible content once. Observe the graphic itself in tall figures.
+  if (!root.hasAttribute("data-settled") && "IntersectionObserver" in window) {
+    const reveals = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
         if (!isIntersecting) continue;
-        rules.unobserve(target);
-        if (!quiet()) target.classList.add("ruled");
+        reveals.unobserve(target);
+        if (boundingClientRect.top < 0 || target.matches(":focus-within, :target")) continue;
+        if (!root.hasAttribute("data-settled")) target.classList.add("entered");
       }
-    });
-    accents.forEach(el => rules.observe(el));
+    }, { rootMargin: "0px 0px -6% 0px" });
+    const accents = [
+      ".spread h2", ".work-list article", ".spread .log-row", ".email",
+      ".opening", ".biography", ".prose h2", ".setup", ".ledger", ".contributions",
+      "[data-project] section.passage", "[data-project] figure img", ".demo svg",
+      ".bytes", ".payment", ".specimen", ".keys", ".onward", ".directory",
+    ];
+    document.querySelectorAll(accents.join(",")).forEach(el => reveals.observe(el));
+    function finishGroup({ target }) {
+      const group = target.closest("figure, .entered");
+      if (!group) return;
+      group.classList.remove("entered");
+      group.querySelectorAll(".entered").forEach(el => el.classList.remove("entered"));
+    }
+    document.addEventListener("focusin", finishGroup);
+    document.addEventListener("pointerdown", finishGroup);
+    function settle() {
+      root.setAttribute("data-settled", "");
+      reveals.disconnect();
+      document.querySelectorAll(".entered").forEach(el => el.classList.remove("entered"));
+    }
+    addEventListener("pagehide", settle, { once: true });
+    addEventListener("hashchange", settle, { once: true });
+    document.addEventListener("motionchange", () => { if (quiet()) settle(); });
   }
 
   const projects = [...document.querySelectorAll(".work-list article")];
@@ -332,18 +354,6 @@
       ),
     );
   });
-  const reveals = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        reveals.unobserve(target);
-        if (!quiet()) target.classList.add("entered");
-      }
-    },
-    { rootMargin: "0px 0px -6% 0px" },
-  );
-  document.querySelectorAll(".spread h2,article,.log-row,.email").forEach((el) => reveals.observe(el));
-
   const meter = document.createElement("div");
   meter.className = "reading";
   meter.setAttribute("aria-hidden", "true");
