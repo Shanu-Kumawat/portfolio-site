@@ -34,10 +34,17 @@ test("fresh study draws its shared edge once, including after scroll reversal", 
   await page.goto("/work/navix/");
   const events = () => page.evaluate(() => window.entrances);
   await expect.poll(events).toContain("typeset");
+  await expect.poll(events).toContain("draw-rule");
   const edge = page.locator(".shared-edge");
   await edge.scrollIntoViewIfNeeded();
   await expect.poll(events).toContain("connect");
   expect(await events()).not.toContain("rule-in");
+  const rule = page.locator(".opening");
+  await expect(rule).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+  await expect.poll(() => rule.evaluate(el => {
+    const line = getComputedStyle(el, "::before");
+    return line.height === "1px" && line.opacity === "1" && line.transform === "none";
+  })).toBe(true);
   await page.locator("h1").scrollIntoViewIfNeeded();
   await edge.scrollIntoViewIfNeeded();
   await page.locator('[name="triangle"][value="second"]').check();

@@ -1,17 +1,21 @@
 const { test, expect } = require("@playwright/test");
 const { profile } = require("../src/data/profile.mjs");
 
-test("contact hands off to the footer without covering the controls", async ({ page }) => {
+test("contact and the complete footer share the viewport where space allows", async ({ page }) => {
+  for (const [width, height] of [[1837, 973], [1366, 768], [1280, 720], [390, 844], [360, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("about:blank");
+    await page.goto("/#contact");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator(".email")).toBeInViewport({ ratio: .99 });
+    await expect(page.locator(".imprint")).toBeInViewport({ ratio: .98 });
+    await expect(page.locator("#contact a[href='#top']")).toHaveCount(0);
+  }
   await page.setViewportSize({ width: 320, height: 420 });
-  await page.goto("/#contact");
-  const top = page.locator(".contact-top");
-  await expect(top).toBeInViewport();
-  const controls = await page.locator(".contact-tools").boundingBox();
-  expect((await top.boundingBox()).y).toBeGreaterThanOrEqual(controls.y + controls.height);
+  const top = page.locator(".imprint a");
+  await top.scrollIntoViewIfNeeded();
   await top.click();
   await expect(page.locator("header")).toBeInViewport();
-  await page.locator(".imprint a").scrollIntoViewIfNeeded();
-  await expect(top).toBeHidden();
 });
 
 test("external footer labels stay on one line with their arrows", async ({ page }) => {

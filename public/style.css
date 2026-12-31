@@ -438,11 +438,20 @@ article p {
 .log-list {
   align-self: start;
 }
-#contact {
+@media screen {
+  .closing {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: min(100svh, 1100px);
+  }
+  .closing .site-footer { margin-block: 0; }
+}
+.closing > section {
   border-top: 1px solid var(--line);
   display: grid;
   align-items: center;
-  min-height: clamp(292px, 32vw, 520px);
+  min-height: clamp(248px, 40svh, 360px);
   padding-block: 36px;
   text-align: center;
   position: relative;
@@ -504,23 +513,6 @@ article p {
   align-items: center;
   background: var(--bg);
 }
-@media screen {
-  .contact-top:not([hidden]) {
-    position: absolute;
-    bottom: 10px;
-    right: max(var(--edge), (100% - 1500px) / 2);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 9px;
-    min-height: 44px;
-    background: var(--bg);
-    font: var(--mono);
-    text-transform: uppercase;
-  }
-  .contact-top span { transition: translate .22s var(--out); }
-  .contact-top:is(:hover,:focus-visible) span { translate: 0 -4px; }
-}
 .resume-link {
   padding: 13px 16px;
   font: var(--mono);
@@ -553,7 +545,7 @@ article p {
   display: grid;
   grid-template-columns: 38% 1fr;
   align-items: center;
-  padding: clamp(32px, 4vw, 66px) 0;
+  padding: clamp(28px, 5svh, 48px) 0;
 }
 .signature {
   grid-row: span 3;
@@ -588,7 +580,7 @@ article p {
   align-items: center;
   flex-wrap: wrap;
   column-gap: clamp(18px, 2.25vw, 42px);
-  padding-block: 7px;
+  padding-block: 5px;
 }
 .destinations + .destinations {
   border-top: 1px solid var(--line);
@@ -619,7 +611,7 @@ article p {
   grid-template-columns: 38% 1fr auto;
   align-items: center;
   justify-items: start;
-  padding: 12px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 .imprint a { grid-column: 3; }
@@ -654,17 +646,19 @@ article p {
   .imprint { grid-template-columns: 36% 1fr auto; }
 }
 @media (max-width: 800px) {
+  #contact { min-height: 248px; }
   .directory {
     grid-template-columns: 1fr 1fr;
-    gap: 24px 12px;
+    gap: 16px 12px;
+    padding-block: 20px;
   }
   .signature {
     grid-column: 1/-1;
     width: 100%;
-    padding-bottom: 18px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
   }
-  .signature .location { margin-top: 14px; }
+  .signature .location { margin-top: 10px; }
   .directory > :last-child {
     grid-column: 1/-1;
     display: flex;
@@ -686,7 +680,7 @@ article p {
   }
 }
 @media print {
-  .site-footer, .contact-top {
+  .site-footer {
     display: none;
   }
 }
@@ -873,6 +867,20 @@ article.current h3::before,
 article:focus-within h3::before {
   color: var(--fg);
 }
+.work-list article:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--fg-muted);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .24s var(--out);
+}
+.work-list article:is(:hover, :focus-within)::after {
+  transform: scaleX(1);
+  transition-duration: .4s;
+}
 :is(.seal, .signoff) path {
   transition: transform 0.4s var(--out);
 }
@@ -1014,7 +1022,45 @@ button:active,
 @keyframes label-in {
   from { translate: 0 5px; }
 }
+@keyframes draw-rule {
+  from { transform: scaleX(var(--rule-start, 0)); }
+  to { transform: scaleX(1); }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
+  /* Keep the border's space. Its replacement stays at the final line colour. */
+  :root:not([data-settled]) .ruled {
+    position: relative;
+    border-top-color: transparent;
+  }
+  :root:not([data-settled]) .ruled::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    pointer-events: none;
+    background: var(--line);
+    transform-origin: var(--rule-origin, left) center;
+  }
+  .ruled.rule-pending::before { transform: scaleX(0); }
+  .ruled.entered::before {
+    animation: draw-rule var(--rule-duration, .52s) cubic-bezier(.25,.65,.23,1);
+  }
+  .ledger, .onward, .essay .passage, .opening ~ .opening, [data-project] section {
+    --rule-start: .48;
+    --rule-duration: .36s;
+  }
+  @media (min-width: 801px) {
+    :is([data-project] .opening, .biography, .setup) {
+      --rule-origin: 38%;
+      --rule-duration: .56s;
+    }
+  }
+  @media (min-width: 1121px) {
+    .directory { --rule-origin: 38%; }
+  }
+  @media (min-width: 961px) {
+    .spread { --rule-origin: 38%; }
+  }
   :root:not([data-settled]) .notes :is(main > h1, .personal-intro h1) {
     animation: typeset .5s var(--out);
   }
