@@ -54,6 +54,12 @@
   background: var(--fg);
   color: var(--bg);
 }
+.workbench button:is(:hover,:focus-visible) {
+  opacity: 1;
+  border-color: var(--fg);
+}
+.workbench button { transition: border-color .2s; }
+.workbench label:focus-within output { text-decoration: underline; text-underline-offset: 4px; }
 #grid {
   position: absolute;
   right: 0;

@@ -9,6 +9,7 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { title, description, published, revised, project } = article.data;
 const { Content, headings } = await render(article);
+const sections = headings.filter(h => h.depth === 2);
 ---
 <Publication heading={title} intro={description} article={article}>
   <article class="essay">
@@ -19,9 +20,13 @@ const { Content, headings } = await render(article);
         Shanu Kumawat<br />
         Published <time datetime={published}>{published}</time>
         {revised && <div>Revised <time datetime={revised}>{revised}</time></div>}
-        <ol>
-          {headings.filter(h => h.depth === 2).map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
-        </ol>
+        {sections.length > 0 && (
+          <div class="outline" role="navigation" aria-label="Article sections">
+            <ol>
+              {sections.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </div>
+        )}
       </aside>
       <div class="copy"><Content /></div>
     </div>

@@ -320,7 +320,7 @@ h2 {
   display: grid;
   grid-template-columns: minmax(0, max-content) max-content;
   justify-items: start;
-  column-gap: clamp(14px, 2.5vw, 38px);
+  column-gap: clamp(22px, 2vw, 30px);
 }
 .preface a {
   display: flex;
@@ -628,7 +628,7 @@ article p {
     border-bottom: 1px solid var(--line);
   }
   .signature .location { margin-top: 14px; }
-  .destinations a { font-size: 11px; letter-spacing: .045em; }
+  .destinations a { letter-spacing: .025em; }
   .directory > :last-child {
     grid-column: 1/-1;
     display: flex;
@@ -940,7 +940,7 @@ button:active,
       font-weight 0.38s,
       letter-spacing 0.38s;
   }
-  article:hover h3 {
+  .work-list article:hover h3 {
     font-weight: 635;
     letter-spacing: -0.055em;
   }

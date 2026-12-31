@@ -21,7 +21,7 @@ test("work introduction and menu adapt to viewport changes", async ({ page }) =>
 });
 
 test("reading pages identify the parent section and offer direct contact", async ({ page }) => {
-  await page.goto("/writing/dart-switch-negation/");
+  await page.goto("/writing/billing-day/");
   await expect(page.locator("header a[aria-current]:visible")).toHaveAttribute("href", "/writing/");
   await expect(page.locator('footer a[href^="mailto:"]')).toHaveAttribute("href", `mailto:${profile.email}`);
   await page.click('.onward a[href^="/work/"]');

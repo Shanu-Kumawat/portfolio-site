@@ -1,7 +1,8 @@
 const { test, expect } = require("@playwright/test");
 const { studies } = require("../src/data/studies.mjs");
 const { studyPath } = require("../src/data/projects.mjs");
-const { releases, articlePath } = require("../src/data/releases.mjs");
+const { articlePath } = require("../src/data/releases.mjs");
+const { publishedIds } = require("../scripts/publications.mjs");
 
 test.beforeEach(({ page }) => {
   page.on("pageerror", (error) => {
@@ -16,7 +17,7 @@ for (const path of [
   "/uses/",
   "/writing/",
   "/log/",
-  ...releases.map(articlePath),
+  ...publishedIds.map(articlePath),
   "/resume/",
   "/colophon/",
   "/404.html",

@@ -46,13 +46,19 @@ Project rows have a heading, one short description, technology labels and eviden
 
 Writing uses the same ruled grid. Anton sets the title and section headings. The left column holds the byline, dates and native section links; the right carries the argument in Inter at a measure of roughly 65 characters. On small screens the outline precedes the text. JetBrains Mono keeps code distinct, with grayscale syntax highlighting and wrapped lines. Print removes the outline and filters so code remains selectable. The 1200 × 630 social image uses the article title and site signature.
 
+Keep the byline in flow. The numbered outline can stick independently when it fits with breathing room above and below, and must release at the end of the article. The active section has a short vertical stroke, stronger underline and `aria-current="location"`. Scroll tracking never moves focus or edits history. Without scripting the outline remains a plain list of links. A short note can omit it entirely.
+
 The log groups events by month. The left column leads to project context; individual rows lead directly to evidence. Date precision reflects the source. Keep the homepage selection short and preserve its `#log` anchor.
 
 Use one native anchor for the project title and reading action. Set the action in sentence-case Inter; keep source links in smaller monospaced type. Allow the action to move to its own line. Preserve the same keyboard stop at every width.
 
 Lead with four featured projects, then tighten spacing for smaller projects. Use the publication grid for reading, with full-width figures when scale matters. Preserve color inside application captures. Label diagrams as illustrations, keep explanations in text and prefer native controls for comparing states. The contribution index uses dated anchor links, so individual changes can be cited directly.
 
-Shared navigation links to real destinations. The mark returns home. Reading pages have a separate contextual return link. The contact address sits on the returning surface; the directory below it groups internal links and external profiles in separate columns. Keep copying feedback outside the button and reserve space for it. Label the compact homepage printout “Print portfolio”.
+Shared navigation scrolls away with the page. The mark returns home. Reading pages have a separate contextual return link. Pair About and Résumé above Engineering log and GitHub in Selected Work; align the group with the project meter. The contact address sits on the returning surface. Keep copying feedback outside the button and reserve space for it. Label the compact homepage printout “Print portfolio”.
+
+Close each page with the geometric mark and stacked name. The directory uses ruled rows on wide displays and groups Explore, Profile and Elsewhere into columns on smaller screens. Place a direct email link below the signature on internal pages. The homepage already provides this address above the directory.
+
+Reserve continuous pointer response for the sculpture. On studies and indexes, a short stroke can trace the opening rule once, leaving text visible. Animate selected geometry, link direction and control state at the point of interaction. Avoid delayed reveals in reading and résumé content. Use the shared easing and suppress transitions and animations under either reduced motion or the saved pause setting.
 
 Keep Work and Contact visible at small widths. A native disclosure exposes the other destinations without scripting. Personal pages pair a large left-aligned heading with an introduction in Inter. The web résumé uses the same ruled grid, with dates subordinate to roles. Print the résumé as a single column in static Inter, with text contacts, selectable sections and linked evidence.
 

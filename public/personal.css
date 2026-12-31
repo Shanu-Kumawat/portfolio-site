@@ -56,6 +56,22 @@
 .passage.opening h2 a:not(.citation) {
   text-underline-offset: .08em;
 }
+@media screen {
+  .publication :is(.prose, .copy, .setup, .personal-intro, .contacts, .entry, .outline, .opening) a {
+    transition: color .18s, text-decoration-color .18s;
+  }
+  .publication :is(.prose, .copy, .setup, .personal-intro, .contacts, .entry, .outline, .opening) a:is(:hover,:focus-visible) {
+    opacity: 1;
+    color: var(--fg);
+    text-decoration-thickness: 2px;
+  }
+  .cv-actions a span {
+    display: inline-block;
+    transition: translate .22s var(--out);
+  }
+  .cv-actions a:is(:hover,:focus-visible) { opacity: 1; }
+  .cv-actions a:is(:hover,:focus-visible) span { translate: 0 3px; }
+}
 .prose p {
   font-size: clamp(17px, 1.45vw, 22px);
   line-height: 1.65;

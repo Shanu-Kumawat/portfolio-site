@@ -1,7 +1,7 @@
 ---
 title: "The missing ! in Dart’s switch assist"
 description: "Dart’s analysis server produced the same switch for opposite conditions. Here’s where the negation disappeared and why the fix declines the edit."
-published: "2026-12-31"
+published: "2027-01-01"
 project: dart-sdk
 event: switch
 status: published

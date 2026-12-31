@@ -7,7 +7,7 @@ const entries = await articles();
 ---
 <Publication heading="Writing" intro="Technical articles by Shanu Kumawat on the software I build and maintain.">
   <h1>Writing</h1>
-  <a class="archive-link" href="/rss.xml">Subscribe via RSS ↗</a>
+  <a class="archive-link" href="/rss.xml">Subscribe via RSS →</a>
   {entries.map(({ id, data }) => (
     <div class="passage opening">
       <div class="date"><time datetime={data.published}>{data.published}</time> / {projects[data.project].title}</div>

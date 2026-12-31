@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { parse } from "parse5";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { releases, articlePath } from "../src/data/releases.mjs";
+import { publications, publishedIds } from "./publications.mjs";
 import { projects, records, log, projectOrder, studyPath } from "../src/data/projects.mjs";
 import { studies, readingOrder } from "../src/data/studies.mjs";
 
@@ -15,7 +16,7 @@ for (const id of releases) assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
 assert.deepEqual(readdirSync("src/content/writing").sort(), releases.map(id => `${id}.md`).sort(),
   "Keep unlisted writing outside the repository");
 const routes = ["/", "/about/", "/resume/", "/uses/", "/colophon/", "/writing/", "/log/",
-  ...releases.map(articlePath), ...readingOrder.map(studyPath)];
+  ...publishedIds.map(articlePath), ...readingOrder.map(studyPath)];
 const filename = (path) => path.slice(1) + (path.endsWith("/") ? "index.html" : "");
 
 // Astro copies public/ verbatim. Fail closed if an unreviewed file enters the artifact.
@@ -30,7 +31,8 @@ const allowed = new Set([
   "resume.pdf",
   "sitemap.xml",
   "rss.xml",
-  ...releases.map(id => `writing/${id}/cover.jpg`),
+  ...publishedIds.map(id => `writing/${id}/cover.jpg`),
+  ...readingOrder.map(id => `${studyPath(id).slice(1)}cover.jpg`),
   "robots.txt",
   "CNAME",
   "base.css",
@@ -99,7 +101,15 @@ function inspect(node, file) {
       );
       assert.equal(new URL(attrs.href).origin, origin);
     }
-    if (attrs.type === "application/ld+json") JSON.parse(node.childNodes[0].value);
+    if (attrs.type === "application/ld+json") {
+      const data = JSON.parse(node.childNodes[0].value);
+      if (data["@type"] === "TechArticle") {
+        const entry = publications.find(({ id }) => filename(articlePath(id)) === file);
+        assert.equal(data.datePublished, entry.published);
+        assert.equal(data.dateModified, entry.revised);
+        assert.equal(data.url, origin + articlePath(entry.id));
+      }
+    }
   }
   for (const child of node.childNodes ?? []) inspect(child, file);
 }
@@ -128,8 +138,8 @@ for (const [file, ref] of refs) {
 const locations = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 const feed = read("rss.xml");
 assert.equal(XMLValidator.validate(feed), true);
-const items = [new XMLParser().parse(feed).rss.channel.item].flat();
-assert.deepEqual(items.map(item => item.link).sort(), releases.map(id => origin + articlePath(id)).sort());
+const items = [new XMLParser().parse(feed).rss.channel.item ?? []].flat();
+assert.deepEqual(items.map(item => item.link), publishedIds.map(id => origin + articlePath(id)));
 for (const [i, item] of items.entries()) {
   assert.equal(item.guid, item.link);
   assert(item.title && item.description && Number.isFinite(Date.parse(item.pubDate)));
@@ -138,6 +148,11 @@ for (const [i, item] of items.entries()) {
   assert.match(body, /<p>/);
   assert.doesNotMatch(body, /<(?:script|iframe|style|fieldset|input)\b/i);
   const source = read(filename(new URL(item.link).pathname));
+  const { published } = publications[i];
+  assert.equal(item.pubDate, new Date(published).toUTCString());
+  assert(source.includes(`property="article:published_time" content="${published}"`));
+  assert(source.includes(`datetime="${published}"`));
+  assert(source.includes('application/ld+json'));
   assert.equal(body.match(/<table\b/g)?.length, source.match(/<table\b/g)?.length, "RSS must preserve comparison tables");
   for (const [, url] of body.matchAll(/(?:href|src)="([^"]*)"/g)) {
     assert.match(url, /^(https:|mailto:)/);

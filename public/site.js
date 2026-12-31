@@ -248,6 +248,61 @@
     copyTimer = setTimeout(() => (status.textContent = ""), 2200);
   });
 
+  // Keep native fragment navigation and history independent of reading position.
+  const outline = document.querySelector(".outline");
+  if (outline) {
+    const links = [...outline.querySelectorAll("a")];
+    const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    const copy = document.querySelector(".essay .copy");
+    let active, frame;
+    function locate() {
+      frame = 0;
+      const line = Math.max(80, innerHeight * .24);
+      const index = copy.getBoundingClientRect().bottom <= innerHeight * .85
+        ? links.length - 1
+        : headings.findLastIndex(heading => heading?.getBoundingClientRect().top <= line);
+      if (links[index] === active) return;
+      active?.removeAttribute("aria-current");
+      active = links[index];
+      active?.setAttribute("aria-current", "location");
+    }
+    function scheduleLocation() {
+      if (!frame) frame = requestAnimationFrame(locate);
+    }
+    function measure() {
+      outline.classList.toggle("fits", outline.offsetHeight + 96 <= innerHeight);
+      scheduleLocation();
+    }
+    addEventListener("scroll", scheduleLocation, { passive: true });
+    addEventListener("resize", measure);
+    addEventListener("pageshow", measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(outline);
+    observer.observe(copy);
+    measure();
+  }
+
+  for (const row of document.querySelectorAll(".log-row")) {
+    row.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch" || quiet()) return;
+      const rect = row.getBoundingClientRect();
+      row.style.setProperty("--from", event.clientY < rect.top + rect.height / 2 ? "top" : "bottom");
+    });
+  }
+
+  // Only accent the first rule of an editorial spread. Text is always visible.
+  const accents = document.querySelectorAll("[data-project] .opening, .biography, .setup:first-of-type, .ledger:first-of-type, .archive-link + .opening");
+  if (accents.length && !quiet() && !location.hash && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+    const rules = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        rules.unobserve(target);
+        if (!quiet()) target.classList.add("ruled");
+      }
+    });
+    accents.forEach(el => rules.observe(el));
+  }
+
   const projects = [...document.querySelectorAll(".work-list article")];
   if (!projects.length) return;
   for (const link of document.querySelectorAll(".study-link")) {
@@ -315,10 +370,4 @@
   addEventListener("resize", schedule);
   addEventListener("pageshow", schedule);
   document.fonts.ready.then(schedule);
-  document.querySelectorAll(".log-row").forEach((row) => {
-    row.addEventListener("pointerenter", (e) => {
-      const rect = row.getBoundingClientRect();
-      row.style.setProperty("--from", e.clientY < rect.top + rect.height / 2 ? "top" : "bottom");
-    });
-  });
 })();

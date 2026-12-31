@@ -4,7 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, w
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { once } from "node:events";
-import { releases } from "../src/data/releases.mjs";
+import { publicationDay, releases } from "../src/data/releases.mjs";
 
 // Build an independent copy, including Astro's caches. Never mount a private directory.
 const input = process.argv[2];
@@ -29,11 +29,29 @@ try {
   const path = "src/content/writing/preview.md";
   if (check) {
     write(path, `${sample}\n\n${marker}`);
+    const next = new Date(Date.parse(publicationDay) + 86400000).toISOString().slice(0, 10);
+    write("src/content/writing/tomorrow.md", `---
+title: "Future publication probe"
+description: "A check of the date boundary"
+project: rent-khata
+status: published
+published: "${next}"
+---
+No headings are required.
+`);
+    write("src/data/releases.mjs", `${read("src/data/releases.mjs")}\nreleases.push("tomorrow");\n`);
     build();
     for (const file of readdirSync(join(root, "dist"), { recursive: true })) {
-      assert(!file.includes("preview"));
-      if (/\.(html|xml)$/.test(file)) assert(!read(`dist/${file}`).includes(marker));
+      assert(!/preview|tomorrow/.test(file));
+      if (/\.(html|xml)$/.test(file)) {
+        const content = read(`dist/${file}`);
+        assert(!content.includes(marker));
+        assert.doesNotMatch(content, /Future publication probe|\/writing\/tomorrow\//);
+      }
     }
+    // Simulate midnight only in the disposable checkout.
+    write("src/data/releases.mjs", read("src/data/releases.mjs").replace(
+      /export const publicationDay = .+;/, `export const publicationDay = "${next}";`));
   }
   const draft = check ? `${sample.replace("status: published", "status: draft")}\n\n${marker}` : readFileSync(input, "utf8");
   assert(/^status: draft\r?$/m.test(draft), "Expected status: draft");
@@ -43,6 +61,9 @@ try {
   const html = read("dist/writing/preview/index.html");
   if (check) {
     assert(html.includes(marker));
+    assert(!read("dist/writing/tomorrow/index.html").includes('class="outline"'));
+    for (const file of ["writing/index.html", "rss.xml", "sitemap.xml", "work/rent-khata/index.html"])
+      assert(read(`dist/${file}`).includes("/writing/tomorrow/"), file);
     console.log("Verified unlisted content isolation and private preview.");
   } else {
     // Serve just the reading page and its local styles, fonts and images.

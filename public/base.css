@@ -102,7 +102,7 @@
     color 150ms ease;
 }
 
-.log-row:hover .log-arrow {
+.log-row:is(:hover, :focus-visible) .log-arrow {
   transform: translate(2px, -2px);
   color: var(--fg);
 }
